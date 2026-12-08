@@ -119,8 +119,8 @@ export function PastoralVocacional() {
             Você já pensou em dedicar sua vida a Deus servindo aos irmãos?
           </p>
           <p className="mt-3 max-w-lg text-sm leading-6 text-ivory/85">
-            Não é preciso ter todas as respostas. Se o coração se inquieta, a Igreja escuta, discerne e acompanha no
-            mesmo espírito do Evangelho: vinde e vede.
+            Não é preciso ter todas as respostas. Se o coração se inquieta, a Igreja escuta, discerne e acompanha cada
+            vocação sob o amparo da Santíssima Theotokos.
           </p>
           <ul className="mt-5 space-y-3">
             {[

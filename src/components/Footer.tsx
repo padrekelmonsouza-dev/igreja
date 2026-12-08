@@ -10,11 +10,11 @@ export function Footer() {
         <div className="mx-auto grid max-w-[1280px] gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <img
-              src="/media/brasao-goc.webp"
-              alt="Brasão da Igreja Ortodoxa Grega G.O.C. no Brasil"
-              width={112}
-              height={112}
-              className="mb-4 h-24 w-24 object-contain"
+              src={SITE.logo}
+              alt="Theotokos Comunidade"
+              width={268}
+              height={70}
+              className="mb-4 h-12 w-auto max-w-[14rem] object-contain object-left sm:h-14"
               loading="lazy"
               decoding="async"
             />

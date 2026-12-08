@@ -8,11 +8,11 @@ export function QuemSomosIntro() {
             Quem somos
           </p>
           <h2 className="mt-5 font-serif text-5xl leading-[1.02] text-ink sm:text-6xl">
-            Igreja Ortodoxa Grega
-            <span className="block text-burgundy">G.O.C. no Brasil</span>
+            Associação
+            <span className="block text-burgundy">Theotokos</span>
           </h2>
           <p className="mt-5 font-serif text-lg leading-7 text-stone">
-            A Igreja Ortodoxa Grega G.O.C. no Brasil apresenta a fé apostólica, a Divina Liturgia e a vida das
+            A Associação Theotokos apresenta a fé apostólica, a Divina Liturgia e a vida das
             comunidades em comunhão com o Santo Sínodo de Eugenio de Atenas. G.O.C. refere-se aos Cristãos Ortodoxos
             Genuínos, na tradição velho-calendarista grega.
           </p>
@@ -34,13 +34,14 @@ export function QuemSomosIntro() {
               ✦
             </span>
             <span>
-              O convite permanece: <strong className="not-italic text-burgundy">vinde e vede.</strong>
+              Caminhamos sob a proteção e intercessão da Santíssima{" "}
+              <strong className="not-italic text-burgundy">Theotokos.</strong>
             </span>
           </p>
         </div>
         <img
           src="/media/igreja-ortodoxa-grega-no-brasil.jpg"
-          alt="Igreja Ortodoxa Grega G.O.C. no Brasil, Santo Sínodo de Eugenios de Atenas, Ortodoxia do Velho Calendário"
+          alt="Associação Theotokos, Santo Sínodo de Eugenios de Atenas, Ortodoxia do Velho Calendário"
           width={600}
           height={600}
           className="aspect-square h-auto w-full rounded-[1.75rem] object-cover shadow-card ring-1 ring-gold/40"

@@ -6,7 +6,7 @@ export function IgrejaHub() {
       <PageHero
         kicker="Igreja"
         title="Igreja Ortodoxa Grega no Brasil"
-        intro="Arcebispos, mosteiros, paróquias, sacramentos, pastorais e a Ordem de São José — a vida institucional da Igreja Ortodoxa Grega G.O.C. no Brasil."
+        intro="Arcebispos, mosteiros, paróquias, sacramentos, pastorais e a Ordem de São José — a vida institucional da Associação Theotokos."
         crumbs={[{ href: "/igreja", label: "Igreja" }]}
       />
       <section className="site-section mx-auto w-full max-w-site px-4">

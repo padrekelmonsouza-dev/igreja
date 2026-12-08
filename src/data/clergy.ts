@@ -184,39 +184,39 @@ export const CLERGY: ClergyProfile[] = [
       },
     ],
   },
-  {
-    slug: "padre-joao-damasceno",
-    name: "Padre João Damasceno",
-    role: "Eparquia do Rio de Janeiro",
-    category: "presbitero",
-    image: "/media/padre-joao-damasceno.jpg",
-    summary: "Presbítero da Eparquia do Rio de Janeiro.",
-    facts: [
-      { label: "Nome civil", value: "Lucas Soares Chagas" },
-      { label: "Nascimento", value: "25/07/1992" },
-      { label: "Eparquia", value: "Rio de Janeiro" },
-    ],
-    sections: [
-      {
-        title: "Biografia",
-        body: [
-          "Padre João Damasceno, no século Lucas Soares Chagas, nasceu em 25 de julho de 1992. Serve na Eparquia do Rio de Janeiro, sob o nome eclesiástico que evoca o grande doutor São João Damasceno, defensor dos Santos Ícones.",
-        ],
-      },
-      {
-        title: "Ministério",
-        body: [
-          "O presbítero dedica-se à vida litúrgica, à formação dos fiéis e ao cuidado das comunidades fluminenses, em comunhão com a hierarquia da Igreja.",
-        ],
-      },
-      {
-        title: "Homilias e catequese",
-        body: [
-          "Registros de homilias, encontros de formação e materiais audiovisuais serão publicados nesta página.",
-        ],
-      },
-    ],
-  },
+  // {
+  //   slug: "padre-joao-damasceno",
+  //   name: "Padre João Damasceno",
+  //   role: "Eparquia do Rio de Janeiro",
+  //   category: "presbitero",
+  //   image: "/media/padre-joao-damasceno.jpg",
+  //   summary: "Presbítero da Eparquia do Rio de Janeiro.",
+  //   facts: [
+  //     { label: "Nome civil", value: "Lucas Soares Chagas" },
+  //     { label: "Nascimento", value: "25/07/1992" },
+  //     { label: "Eparquia", value: "Rio de Janeiro" },
+  //   ],
+  //   sections: [
+  //     {
+  //       title: "Biografia",
+  //       body: [
+  //         "Padre João Damasceno, no século Lucas Soares Chagas, nasceu em 25 de julho de 1992. Serve na Eparquia do Rio de Janeiro, sob o nome eclesiástico que evoca o grande doutor São João Damasceno, defensor dos Santos Ícones.",
+  //       ],
+  //     },
+  //     {
+  //       title: "Ministério",
+  //       body: [
+  //         "O presbítero dedica-se à vida litúrgica, à formação dos fiéis e ao cuidado das comunidades fluminenses, em comunhão com a hierarquia da Igreja.",
+  //       ],
+  //     },
+  //     {
+  //       title: "Homilias e catequese",
+  //       body: [
+  //         "Registros de homilias, encontros de formação e materiais audiovisuais serão publicados nesta página.",
+  //       ],
+  //     },
+  //   ],
+  // },
   {
     slug: "padre-jose-sergio-da-silva",
     name: "Padre José Sérgio da Silva",
@@ -224,7 +224,7 @@ export const CLERGY: ClergyProfile[] = [
     category: "presbitero",
     image: "/media/padre-jose-sergio.jpg",
     gallery: ["/media/padre-jose-sergio.png"],
-    summary: "Padre da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+    summary: "Padre da Associação Theotokos.",
     facts: [
       { label: "Nascimento", value: "22/10/1970" },
       { label: "Ordenação", value: "21/11/2016" },
@@ -250,7 +250,7 @@ export const CLERGY: ClergyProfile[] = [
     role: "Padre",
     category: "presbitero",
     image: "/media/padre-riuler-silva-de-jesus.jpg",
-    summary: "Padre da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+    summary: "Padre da Associação Theotokos.",
     facts: [
       { label: "Nascimento", value: "17/03/1965" },
       { label: "Ordenação", value: "2000" },
@@ -270,46 +270,46 @@ export const CLERGY: ClergyProfile[] = [
       },
     ],
   },
-  {
-    slug: "padre-julio-cesar-dos-santos",
-    name: "Padre Júlio Cesar dos Santos",
-    role: "Padre",
-    category: "presbitero",
-    image: "/media/padre-julio-cesar-dos-santos.jpg",
-    summary: "Padre da Igreja Ortodoxa Grega G.O.C. no Brasil. Nome religioso: Padre Jorge.",
-    facts: [
-      { label: "Nome religioso", value: "Padre Jorge" },
-      { label: "Nascimento", value: "03/08/1964" },
-      { label: "Ordenação", value: "25/07/1992" },
-    ],
-    sections: [
-      {
-        title: "Biografia",
-        body: [
-          "Padre Júlio Cesar dos Santos, nome religioso Padre Jorge, nasceu em 3 de agosto de 1964 e foi ordenado em 25 de julho de 1992.",
-        ],
-      },
-      {
-        title: "Ministério",
-        body: [
-          "Dados de eparquia, comunidade e demais registros pastorais serão publicados nesta página quando oficiais.",
-        ],
-      },
-    ],
-  },
+  // {
+  //   slug: "padre-julio-cesar-dos-santos",
+  //   name: "Padre Júlio Cesar dos Santos",
+  //   role: "Padre",
+  //   category: "presbitero",
+  //   image: "/media/padre-julio-cesar-dos-santos.jpg",
+  //   summary: "Padre da Associação Theotokos. Nome religioso: Padre Jorge.",
+  //   facts: [
+  //     { label: "Nome religioso", value: "Padre Jorge" },
+  //     { label: "Nascimento", value: "03/08/1964" },
+  //     { label: "Ordenação", value: "25/07/1992" },
+  //   ],
+  //   sections: [
+  //     {
+  //       title: "Biografia",
+  //       body: [
+  //         "Padre Júlio Cesar dos Santos, nome religioso Padre Jorge, nasceu em 3 de agosto de 1964 e foi ordenado em 25 de julho de 1992.",
+  //       ],
+  //     },
+  //     {
+  //       title: "Ministério",
+  //       body: [
+  //         "Dados de eparquia, comunidade e demais registros pastorais serão publicados nesta página quando oficiais.",
+  //       ],
+  //     },
+  //   ],
+  // },
   {
     slug: "padre-aquila",
     name: "Padre Aquila Peroba",
     role: "Padre Diretor Vocacional",
     category: "presbitero",
     image: "/media/padre-aquila.jpg",
-    summary: "Padre Diretor Vocacional da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+    summary: "Padre Diretor Vocacional da Associação Theotokos.",
     facts: [{ label: "Ministério", value: "Diretor Vocacional" }],
     sections: [
       {
         title: "Biografia",
         body: [
-          "Padre Aquila Peroba é Padre Diretor Vocacional da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+          "Padre Aquila Peroba é Padre Diretor Vocacional da Associação Theotokos.",
         ],
       },
       {
@@ -326,7 +326,7 @@ export const CLERGY: ClergyProfile[] = [
     role: "Padre",
     category: "presbitero",
     image: "/media/padre-pedro.jpg",
-    summary: "Padre da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+    summary: "Padre da Associação Theotokos.",
     facts: [
       { label: "Nascimento", value: "28/05/1971" },
       { label: "Ordenação", value: "05/09/2022" },
@@ -410,7 +410,7 @@ export const CLERGY: ClergyProfile[] = [
     name: "Arquimandrita Abade Júlio",
     role: "Mosteiro de São Basílio",
     category: "monastico",
-    image: "/media/brasao-goc.webp",
+    image: "/media/logo-theotokos-card.webp",
     summary: "Vida monástica e paternidade espiritual no Mosteiro de São Basílio.",
     facts: [
       { label: "Ministério", value: "Abade" },
@@ -438,13 +438,13 @@ export const CLERGY: ClergyProfile[] = [
     role: "Seminarista",
     category: "seminarista",
     image: "/media/crispim-souza-silva.jpg",
-    summary: "Seminarista da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+    summary: "Seminarista da Associação Theotokos.",
     facts: [{ label: "Nascimento", value: "01/10/1977" }],
     sections: [
       {
         title: "Formação",
         body: [
-          "Crispim Souza Silva nasceu em 1º de outubro de 1977. É seminarista da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+          "Crispim Souza Silva nasceu em 1º de outubro de 1977. É seminarista da Associação Theotokos.",
         ],
       },
     ],
@@ -455,52 +455,52 @@ export const CLERGY: ClergyProfile[] = [
     role: "Seminarista",
     category: "seminarista",
     image: "/media/max-yuri-fae-silva.jpg",
-    summary: "Seminarista da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+    summary: "Seminarista da Associação Theotokos.",
     facts: [{ label: "Nascimento", value: "21/02/1984" }],
     sections: [
       {
         title: "Formação",
         body: [
-          "Max Yuri Faé Silva nasceu em 21 de fevereiro de 1984. É seminarista da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+          "Max Yuri Faé Silva nasceu em 21 de fevereiro de 1984. É seminarista da Associação Theotokos.",
         ],
       },
     ],
   },
-  {
-    slug: "mateus-alves-de-oliveira",
-    name: "Mateus Alves de Oliveira",
-    role: "Seminarista",
-    category: "seminarista",
-    image: "/media/mateus-alves-de-oliveira.jpg",
-    summary: "Seminarista da Igreja Ortodoxa Grega G.O.C. no Brasil, no Rio de Janeiro.",
-    facts: [
-      { label: "Nascimento", value: "22/01/2008" },
-      { label: "Cidade", value: "Rio de Janeiro" },
-    ],
-    sections: [
-      {
-        title: "Formação",
-        body: [
-          "Mateus Alves de Oliveira nasceu em 22 de janeiro de 2008. É seminarista da Igreja Ortodoxa Grega G.O.C. no Brasil, no Rio de Janeiro.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "andradiano",
-    name: "Andradiano",
-    role: "Seminarista",
-    category: "seminarista",
-    image: "/media/andradiano.jpg",
-    summary: "Seminarista da Igreja Ortodoxa Grega G.O.C. no Brasil, natural de Angola.",
-    facts: [{ label: "Origem", value: "Angola (África)" }],
-    sections: [
-      {
-        title: "Formação",
-        body: ["Andradiano é natural de Angola, na África. É seminarista da Igreja Ortodoxa Grega G.O.C. no Brasil."],
-      },
-    ],
-  },
+  // {
+  //   slug: "mateus-alves-de-oliveira",
+  //   name: "Mateus Alves de Oliveira",
+  //   role: "Seminarista",
+  //   category: "seminarista",
+  //   image: "/media/mateus-alves-de-oliveira.jpg",
+  //   summary: "Seminarista da Associação Theotokos, no Rio de Janeiro.",
+  //   facts: [
+  //     { label: "Nascimento", value: "22/01/2008" },
+  //     { label: "Cidade", value: "Rio de Janeiro" },
+  //   ],
+  //   sections: [
+  //     {
+  //       title: "Formação",
+  //       body: [
+  //         "Mateus Alves de Oliveira nasceu em 22 de janeiro de 2008. É seminarista da Associação Theotokos, no Rio de Janeiro.",
+  //       ],
+  //     },
+  //   ],
+  // },
+  // {
+  //   slug: "andradiano",
+  //   name: "Andradiano",
+  //   role: "Seminarista",
+  //   category: "seminarista",
+  //   image: "/media/andradiano.jpg",
+  //   summary: "Seminarista da Associação Theotokos, natural de Angola.",
+  //   facts: [{ label: "Origem", value: "Angola (África)" }],
+  //   sections: [
+  //     {
+  //       title: "Formação",
+  //       body: ["Andradiano é natural de Angola, na África. É seminarista da Associação Theotokos."],
+  //     },
+  //   ],
+  // },
   {
     slug: "zinho-joao-uiquissone",
     name: "Zinho João Uiquissone",

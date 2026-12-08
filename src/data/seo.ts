@@ -43,7 +43,7 @@ const extras: Record<string, Omit<PageSeo, "path">> = {
   "/igreja": {
     title: `Igreja | ${SITE.tabTitle}`,
     description:
-      "Arcebispos, mosteiros, paróquias, sacramentos, pastorais e a Ordem de São José da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+      "Arcebispos, mosteiros, paróquias, sacramentos, pastorais e a Ordem de São José da Associação Theotokos.",
     type: "website",
   },
   "/arcebispos": {
@@ -71,7 +71,7 @@ const extras: Record<string, Omit<PageSeo, "path">> = {
   "/clero": {
     title: `Clero | ${SITE.tabTitle}`,
     description:
-      "Arcebispos, padres, vida monástica e seminaristas da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+      "Arcebispos, padres, vida monástica e seminaristas da Associação Theotokos.",
     type: "website",
   },
   "/liturgia": {
@@ -95,7 +95,7 @@ const extras: Record<string, Omit<PageSeo, "path">> = {
   "/igreja/hierarquia": {
     title: `Clero | ${SITE.tabTitle}`,
     description:
-      "Arcebispos, padres, vida monástica e seminaristas da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+      "Arcebispos, padres, vida monástica e seminaristas da Associação Theotokos.",
     type: "website",
   },
   "/ortodoxia": {
@@ -111,7 +111,7 @@ const extras: Record<string, Omit<PageSeo, "path">> = {
   },
   "/pedido-de-oracao": {
     title: `Pedido de oração | ${SITE.tabTitle}`,
-    description: "Envie uma intenção de oração para a Igreja Ortodoxa Grega G.O.C. no Brasil. Os pedidos passam por moderação.",
+    description: "Envie uma intenção de oração para a Associação Theotokos. Os pedidos passam por moderação.",
     type: "website",
   },
   "/formacao": {
@@ -137,7 +137,7 @@ const extras: Record<string, Omit<PageSeo, "path">> = {
   },
   "/eventos": {
     title: `Eventos | ${SITE.tabTitle}`,
-    description: "Agenda de eventos da Igreja Ortodoxa Grega G.O.C. no Brasil. As datas oficiais serão publicadas pela Secretaria.",
+    description: "Agenda de eventos da Associação Theotokos. As datas oficiais serão publicadas pela Secretaria.",
     type: "website",
   },
   "/calendario": {
@@ -153,7 +153,7 @@ const extras: Record<string, Omit<PageSeo, "path">> = {
   },
   "/contato": {
     title: `Contato | ${SITE.tabTitle}`,
-    description: "Fale com a Igreja Ortodoxa Grega G.O.C. no Brasil. Contatos das comunidades já publicadas e pedidos de oração.",
+    description: "Fale com a Associação Theotokos. Contatos das comunidades já publicadas e pedidos de oração.",
     type: "website",
   },
   "/politica-de-privacidade": {
@@ -163,7 +163,7 @@ const extras: Record<string, Omit<PageSeo, "path">> = {
   },
   "/termos-de-uso": {
     title: `Termos de uso | ${SITE.tabTitle}`,
-    description: "Termos de uso do portal institucional da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+    description: "Termos de uso do portal institucional da Associação Theotokos.",
     type: "website",
   },
   "/primeira-visita": {

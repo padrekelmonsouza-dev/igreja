@@ -34,7 +34,7 @@ export const KNOWLEDGE_ARTICLES: ArticlePage[] = [
       {
         title: "A Igreja Ortodoxa no Brasil",
         body: [
-          "Há comunidades, mosteiros e missões em vários estados. Este portal da Igreja Ortodoxa Grega G.O.C. no Brasil existe para explicar a fé com clareza, indicar comunidades e acompanhar quem deseja dar o primeiro passo.",
+          "Há comunidades, mosteiros e missões em vários estados. Este portal da Associação Theotokos existe para explicar a fé com clareza, indicar comunidades e acompanhar quem deseja dar o primeiro passo.",
           "Se você pesquisou “Igreja Ortodoxa” porque ouviu uma liturgia, viu um ícone ou sente fome de profundidade, comece pelos guias de fé e, quando puder, visite uma comunidade.",
         ],
       },
@@ -175,7 +175,7 @@ export const KNOWLEDGE_ARTICLES: ArticlePage[] = [
       {
         title: "Depois da liturgia",
         body: [
-          "Muitas comunidades oferecem um café ou refeição. Apresente-se ao sacerdote. Diga que é a primeira vez. Pergunte sobre catequese. O convite do Evangelho continua o mesmo: vinde e vede.",
+          "Muitas comunidades oferecem um café ou refeição. Apresente-se ao sacerdote. Diga que é a primeira vez. Pergunte sobre catequese e conheça a vida da Igreja sob a intercessão da Santíssima Theotokos.",
         ],
       },
     ],
@@ -217,7 +217,7 @@ export const KNOWLEDGE_ARTICLES: ArticlePage[] = [
       {
         title: "No Brasil",
         body: [
-          "A Ortodoxia chegou com imigrantes e se ampliou por conversões, mosteiros e paróquias. Este portal documenta a vida da Igreja Ortodoxa Grega G.O.C. no Brasil, sob a referência do Santo Sínodo de Eugenio de Atenas, e serve de porta de entrada para quem pesquisa a fé ortodoxa em português.",
+          "A Ortodoxia chegou com imigrantes e se ampliou por conversões, mosteiros e paróquias. Este portal documenta a vida da Associação Theotokos, sob a referência do Santo Sínodo de Eugenio de Atenas, e serve de porta de entrada para quem pesquisa a fé ortodoxa em português.",
         ],
       },
     ],

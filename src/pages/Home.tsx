@@ -46,7 +46,7 @@ const HERO_SHORTCUTS = [
   {
     href: "/igreja",
     label: "Conheça a Igreja",
-    description: "Fé apostólica, história e a vida da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+    description: "Fé apostólica, história e a vida da Associação Theotokos.",
     icon: "book",
   },
   {
@@ -150,7 +150,7 @@ function shortcutContent(item: ShortcutItem): { kicker: string; paragraphs: stri
     return {
       kicker: "Igreja",
       paragraphs: [
-        "Arcebispos, mosteiros, paróquias, sacramentos, pastorais e a Ordem de São José — a vida institucional da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+        "Arcebispos, mosteiros, paróquias, sacramentos, pastorais e a Ordem de São José — a vida institucional da Associação Theotokos.",
         ...(article?.sections.slice(0, 3).flatMap((section) => section.body) || []),
       ],
       blocks: [

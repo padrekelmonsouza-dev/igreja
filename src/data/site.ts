@@ -1,10 +1,10 @@
 export const SITE_ORIGIN = "https://igrejaortodoxagregabrasil.com.br";
 
 export const SITE = {
-  name: "Igreja Ortodoxa Grega G.O.C. no Brasil",
+  name: "Associação Theotokos",
   shortName: "G.O.C. no Brasil",
   synod: "Santo Sínodo de Eugenio de Atenas",
-  motto: "Vinde e vede.",
+  motto: "Theotokos",
   year: 2026,
   portalName: "Portal da Igreja Ortodoxa no Brasil",
   tabTitle: "Igreja Ortodoxa Grega no Brasil",
@@ -15,7 +15,7 @@ export const SITE = {
     "Portal institucional da Igreja Ortodoxa Grega no Brasil: fé, Tradição Apostólica, Divina Liturgia, comunidades, calendário, formação e vida ortodoxa em português.",
   locale: "pt_BR",
   language: "pt-BR",
-  logo: "/logo-gog.webp",
+  logo: "/logo-theotokos.webp",
   ogImage: "/media/og-share.jpg",
   heroImage: "/media/hero-proto.webp",
   heroFallback: "/media/hero-proto.png",

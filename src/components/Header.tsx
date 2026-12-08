@@ -142,9 +142,9 @@ export function Header() {
               <img
                 src={SITE.logo}
                 alt=""
-                width={286}
-                height={94}
-                className="h-[3.9rem] w-auto max-w-[min(100%,14.95rem)] object-contain object-left sm:h-[4.55rem] sm:max-w-[18.2rem]"
+                width={268}
+                height={70}
+                className="h-[2.85rem] w-auto max-w-[min(100%,14.95rem)] object-contain object-left sm:h-[3.5rem] sm:max-w-[18.2rem]"
               />
             </Link>
 

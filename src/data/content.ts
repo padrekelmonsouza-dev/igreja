@@ -123,12 +123,12 @@ const BASE_ARTICLES: ArticlePage[] = [
     title: "Quem Somos",
     kicker: "Tradição viva",
     intro:
-      "Conheça a presença, a história e a missão da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+      "Conheça a presença, a história e a missão da Associação Theotokos.",
     sections: [
       {
         title: "Quem somos",
         body: [
-          "A Igreja Ortodoxa Grega G.O.C. no Brasil é um portal de fé, formação, história e missão. Existe para quem nunca ouviu falar da Ortodoxia e para quem já vive a fé e deseja aprofundá-la.",
+          "A Associação Theotokos é um portal de fé, formação, história e missão. Existe para quem nunca ouviu falar da Ortodoxia e para quem já vive a fé e deseja aprofundá-la.",
           "G.O.C. refere-se aos Cristãos Ortodoxos Genuínos (Genuine Orthodox Christians), na tradição velho-calendarista grega. O projeto apresenta como referência canônica o Santo Sínodo de Eugenio de Atenas.",
         ],
       },
@@ -172,7 +172,7 @@ const BASE_ARTICLES: ArticlePage[] = [
       {
         title: "Missões",
         body: [
-          "As missões ortodoxas existem para anunciar o Evangelho, catequizar, formar comunidades e acompanhar quem deseja entrar na vida da Igreja. O convite permanece o mesmo do Evangelho: vinde e vede.",
+          "As missões ortodoxas existem para anunciar o Evangelho, catequizar, formar comunidades e acompanhar quem deseja entrar na vida da Igreja, confiando esse trabalho pastoral à intercessão da Santíssima Theotokos.",
         ],
       },
     ],
@@ -187,7 +187,7 @@ const BASE_ARTICLES: ArticlePage[] = [
       {
         title: "História",
         body: [
-          "O Mosteiro de São Basílio é apresentado como casa de vida monástica da Igreja Ortodoxa Grega G.O.C. no Brasil. Dedicado ao grande Pai da Igreja, São Basílio, o mosteiro une oração, trabalho e hospitalidade.",
+          "O Mosteiro de São Basílio é apresentado como casa de vida monástica da Associação Theotokos. Dedicado ao grande Pai da Igreja, São Basílio, o mosteiro une oração, trabalho e hospitalidade.",
         ],
       },
       {
@@ -229,7 +229,7 @@ const BASE_ARTICLES: ArticlePage[] = [
         title: "Apresentação",
         body: [
           "O Santo Sínodo é a reunião dos bispos em concílio permanente. Nele se expressa a unidade da fé, a disciplina canônica e o cuidado pastoral da Igreja.",
-          "Este portal apresenta o Santo Sínodo de Eugenio de Atenas como referência de autoridade eclesiástica da Igreja Ortodoxa Grega G.O.C. no Brasil.",
+          "Este portal apresenta o Santo Sínodo de Eugenio de Atenas como referência de autoridade eclesiástica da Associação Theotokos.",
         ],
       },
       {
@@ -711,7 +711,7 @@ const BASE_ARTICLES: ArticlePage[] = [
       {
         title: "No Santo Sínodo e no Brasil",
         body: [
-          "Este portal apresenta o Santo Sínodo de Eugenio de Atenas como referência de autoridade eclesiástica da Igreja Ortodoxa Grega G.O.C. no Brasil. Dom Eugenios de Atenas é apresentado como referência central dessa autoridade sinodal.",
+          "Este portal apresenta o Santo Sínodo de Eugenio de Atenas como referência de autoridade eclesiástica da Associação Theotokos. Dom Eugenios de Atenas é apresentado como referência central dessa autoridade sinodal.",
           "A presença na América do Sul conta com o ministério de Dom Leontios de Noronha e Valdigem, Arcebispo Metropolita, cujo perfil histórico e pastoral é apresentado nas páginas de hierarquia.",
         ],
       },

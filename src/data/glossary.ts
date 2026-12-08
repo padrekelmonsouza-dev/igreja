@@ -32,5 +32,4 @@ export const GLOSSARY: GlossaryTerm[] = [
   { term: "Tradição Apostólica", definition: "Transmissão viva da fé: Escritura, liturgia, cânones, Padres e sucessão episcopal." },
   { term: "Triságio", definition: "Hino “Santo Deus, Santo Forte, Santo Imortal, tem piedade de nós”." },
   { term: "Velho Calendário", definition: "Calendário patrístico (juliano) usado por este portal para festas e jejuns.", href: "/calendario" },
-  { term: "Vinde e vede", definition: "Convite do Evangelho (Jo 1,39) e lema deste portal: conhecer a fé pela experiência da Igreja." },
 ];

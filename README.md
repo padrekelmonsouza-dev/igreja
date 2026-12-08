@@ -1,6 +1,6 @@
-# Igreja Ortodoxa Grega G.O.C. no Brasil
+# Associação Theotokos
 
-Portal de fé, formação, história e missão da Igreja Ortodoxa Grega G.O.C. no Brasil, inspirado na identidade visual e na estrutura de [gregagog.lovable.app](https://gregagog.lovable.app/).
+Portal de fé, formação, história e missão da Associação Theotokos, inspirado na identidade visual e na estrutura de [gregagog.lovable.app](https://gregagog.lovable.app/).
 
 ## Como executar
 
