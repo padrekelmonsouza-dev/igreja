@@ -120,23 +120,24 @@ export function FounderSection() {
 }
 
 export function AbbotSection() {
+  // return null;
   return (
     <FeaturedPerson
-      kicker="Arquimandrita (Abade)"
-      name="Padre Júlio"
-      accent="Abade do Mosteiro"
-      image="/media/padre-julio-cesar-dos-santos.jpg"
-      imageAlt="Arquimandrita Padre Júlio, Abade do Mosteiro de São Basílio"
-      imagePosition="43% center"
-      lead="O Padre Júlio é o atual Abade do Mosteiro de São Basílio, no Rio de Janeiro, onde as vocações são acompanhadas e a formação é recebida."
+      kicker="Fundador"
+      name="Padre Kelmon Luís"
+      accent="fundador da Associação Theotokos"
+      image="/media/padre-kelmon-fundador.png"
+      imageAlt="Padre Kelmon Luís, fundador da Associação Theotokos"
+      cutout
+      lead="A Associação Theotokos foi fundada pelo Padre Kelmon Luís, presbítero Ortodoxo."
       paragraphs={[
-        "Como pai espiritual da comunidade, o Abade guarda a regra monástica, preside a oração e acolhe os que buscam o silêncio de Deus. No mosteiro, quem sente o chamado à vida religiosa ou ao sacerdócio encontra acompanhamento, discernimento e uma formação enraizada na oração, na liturgia e na tradição dos Santos Padres.",
-        "O Mosteiro de São Basílio é também casa de acolhida para os fiéis que desejam rezar, confessar-se e pedir conselho espiritual.",
+        "Inspirado em São José, guarda do Menino Jesus e da Santíssima Theotokos, o Padre Kelmon reuniu leigos e fiéis dispostos a servir com silêncio, trabalho e fidelidade: proteger a Igreja, a família e os mais frágeis.",
+        "Sua caminhada de fé, formação e missão está contada na página de perfil, com a galeria «Minha história em fotos».",
       ]}
-      quoteLead="São Basílio Magno,"
+      quoteLead="Santa Mãe de Deus,"
       quote="rogai por nós."
-      profileHref="/igreja/hierarquia/padre-julio-cesar-dos-santos"
-      profileLabel="Ver perfil do Padre Júlio"
+      profileHref="/igreja/hierarquia/padre-kelmon-luis"
+      profileLabel="Conhecer o Padre Kelmon"
     />
   );
 }
