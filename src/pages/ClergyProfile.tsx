@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { PageHero } from "../components/Article";
 import { PhotoTimeline } from "../components/PhotoTimeline";
-import { useSite } from "../contexts/SiteContext";
+import { normalizePagePath, useSite } from "../contexts/SiteContext";
 
 export function ClergyProfile() {
-  const { getClergy, isArchbishop } = useSite();
+  const { data, getClergy, isArchbishop } = useSite();
   const { slug } = useParams();
   const [openSection, setOpenSection] = useState<string | null>(null);
   const person = slug ? getClergy(slug) : undefined;
@@ -19,24 +19,27 @@ export function ClergyProfile() {
   }
 
   const archbishop = isArchbishop(person.slug);
+  const dirLabel = data.menus.find((m) => normalizePagePath(m.href) === "/arcebispos")?.label || "Diretoria Executiva";
+  const cleroLabel = data.menus.find((m) => normalizePagePath(m.href) === "/clero")?.label || "Conselho";
+  const hubLabel = data.menus.find((m) => normalizePagePath(m.href) === "/igreja")?.label || "Associação Theotokos";
   const hasGallery = Boolean(person.timeline?.length);
   const section = person.sections.find((item) => item.title === openSection);
 
   return (
     <>
       <PageHero
-        kicker={archbishop ? "Arcebispos" : "Clero"}
+        kicker={archbishop ? dirLabel : cleroLabel}
         title={person.name}
         intro={person.role}
         crumbs={
           archbishop
             ? [
-                { href: "/igreja", label: "Igreja" },
-                { href: "/arcebispos", label: "Arcebispos" },
+                { href: "/igreja", label: hubLabel },
+                { href: "/arcebispos", label: dirLabel },
                 { href: `/igreja/hierarquia/${person.slug}`, label: person.name },
               ]
             : [
-                { href: "/clero", label: "Clero" },
+                { href: "/clero", label: cleroLabel },
                 { href: `/igreja/hierarquia/${person.slug}`, label: person.name },
               ]
         }
@@ -89,7 +92,7 @@ export function ClergyProfile() {
                 </button>
               ))}
               <Link className="btn btn-burgundy mt-3 w-full text-white no-underline" to={archbishop ? "/arcebispos" : "/clero"}>
-                {archbishop ? "Ver os arcebispos" : "Ver todo o clero"}
+                {archbishop ? `Voltar para ${dirLabel}` : `Voltar para ${cleroLabel}`}
               </Link>
             </nav>
           ) : null}
@@ -111,7 +114,7 @@ export function ClergyProfile() {
             </section>
           ))}
           <Link className="btn btn-burgundy text-white no-underline" to={archbishop ? "/arcebispos" : "/clero"}>
-            {archbishop ? "Ver os arcebispos" : "Ver todo o clero"}
+            {archbishop ? `Voltar para ${dirLabel}` : `Voltar para ${cleroLabel}`}
           </Link>
         </div>
         )}

@@ -44,7 +44,13 @@ function contentEditorTarget(href: string): string | null {
   if (href === "/liturgia" || href === "/catequese" || href === "/missoes" || href === "/sacramentos" || href === "/calendario") {
     return "/admin/liturgia-calendario";
   }
-  if (href === "/arcebispos" || href === "/clero" || href === "/igreja/hierarquia" || href === "/paroquias" || href === "/comunidades") {
+  if (href === "/arcebispos") {
+    return "/admin/clero-comunidades?filter=diretoria";
+  }
+  if (href === "/clero" || href === "/igreja/hierarquia") {
+    return "/admin/clero-comunidades?filter=conselho";
+  }
+  if (href === "/paroquias" || href === "/comunidades") {
     return "/admin/clero-comunidades";
   }
   if (href === "/loja") return "/admin/loja";
