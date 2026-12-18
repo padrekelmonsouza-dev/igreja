@@ -1,51 +1,15 @@
 import { Link } from "react-router-dom";
-import { PageHero } from "../components/Article";
-import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
+import { ArticleBody, PageHero } from "../components/Article";
+import { FeaturedPerson } from "../components/FounderSection";
 import { OfficialNotice } from "../components/ShareBar";
-import { useSite } from "../contexts/SiteContext";
-import type { ClergyCategory, ClergyMember } from "../types/cms";
-
-const SECTIONS: {
-  category: ClergyCategory;
-  extra?: ClergyCategory[];
-  id: string;
-  kicker: string;
-  title: string;
-  intro: string;
-  layout: "featured" | "grid" | "padres";
-}[] = [
-  {
-    category: "arcebispo",
-    id: "arcebispos",
-    kicker: "Arcebispos",
-    title: "O primaz e o metropolita.",
-    intro: "O Santo Sínodo e o Arcebispo Metropolita da América do Sul.",
-    layout: "featured",
-  },
-  {
-    category: "presbitero",
-    extra: ["sacerdote-casado", "sacerdote-monge", "monastico"],
-    id: "padres",
-    kicker: "Padres",
-    title: "Padres a serviço da Igreja.",
-    intro: "Padres já apresentados neste portal, com os dados oficiais publicados.",
-    layout: "padres",
-  },
-  {
-    category: "seminarista",
-    id: "seminaristas",
-    kicker: "Seminaristas",
-    title: "Formação para o ministério.",
-    intro: "Quem se prepara para o ministério na Associação Theotokos.",
-    layout: "grid",
-  },
-];
+import { normalizePagePath, useSite } from "../contexts/SiteContext";
+import type { ClergyMember } from "../types/cms";
 
 function displayName(person: ClergyMember) {
   return person.name.replace(" de Noronha e Valdigem", "");
 }
 
-function PortraitCard({ person, compact }: { person: ClergyMember; compact?: boolean }) {
+function PortraitCard({ person }: { person: ClergyMember }) {
   return (
     <Link
       to={`/igreja/hierarquia/${person.slug}`}
@@ -60,92 +24,88 @@ function PortraitCard({ person, compact }: { person: ClergyMember; compact?: boo
       />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_28%,rgba(78,12,20,.94))]" />
       <div className="relative mt-auto p-5 text-white sm:p-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-soft">{person.role}</p>
-        <h3
-          className={
-            compact
-              ? "mt-1 font-serif text-[1.05rem] leading-tight sm:text-lg"
-              : "mt-1 font-serif text-2xl leading-tight sm:text-3xl"
-          }
-        >
-          {displayName(person)}
-        </h3>
-        <dl className="mt-4 flex flex-wrap gap-2">
-          {person.facts
-            .filter((fact) => fact.label !== "Eparquia")
-            .slice(0, 3)
-            .map((fact) => (
-              <div key={fact.label} className="rounded-full bg-white/12 px-3 py-1 text-xs text-ivory/90 ring-1 ring-white/15">
-                <dt className="inline font-semibold">{fact.label}: </dt>
-                <dd className="inline">{fact.value}</dd>
-              </div>
-            ))}
-        </dl>
+        {person.role ? (
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-soft">{person.role}</p>
+        ) : null}
+        <h3 className="mt-1 font-serif text-xl leading-tight sm:text-2xl">{displayName(person)}</h3>
+        {person.summary ? <p className="mt-2 line-clamp-2 text-xs text-ivory/85">{person.summary}</p> : null}
+        {person.facts.length > 0 ? (
+          <dl className="mt-4 flex flex-wrap gap-2">
+            {person.facts
+              .filter((fact) => fact.label !== "Eparquia")
+              .slice(0, 3)
+              .map((fact) => (
+                <div
+                  key={fact.label}
+                  className="rounded-full bg-white/12 px-3 py-1 text-xs text-ivory/90 ring-1 ring-white/15"
+                >
+                  <dt className="inline font-semibold">{fact.label}: </dt>
+                  <dd className="inline">{fact.value}</dd>
+                </div>
+              ))}
+          </dl>
+        ) : null}
       </div>
     </Link>
   );
 }
 
 export function Hierarquia() {
-  const { clergyByCategory, general } = useSite();
-  const peopleFor = (section: (typeof SECTIONS)[number]) =>
-    [section.category, ...(section.extra ?? [])].flatMap((category) => clergyByCategory(category));
+  const { data, general, getPage, featuredBlocksFor } = useSite();
+  const dynamicPage = getPage("/clero");
+  const menuMatch = data.menus.find((m) => normalizePagePath(m.href) === "/clero");
+  const hubMenu = data.menus.find((m) => normalizePagePath(m.href) === "/igreja");
+
+  const pageTitle = dynamicPage?.title || menuMatch?.label || "Conselho";
+  const pageKicker = dynamicPage?.kicker || hubMenu?.label || general.name;
+  const pageIntro =
+    dynamicPage?.intro || `Membros que integram ${pageTitle} da ${general.name}.`;
+
+  const councilMembers = data.clergy.filter((c) => c.category !== "arcebispo");
+  const topBlocks = featuredBlocksFor("/clero", "top");
+  const bottomBlocks = featuredBlocksFor("/clero", "bottom");
 
   return (
     <>
       <PageHero
-        kicker="Serviço à Igreja"
-        title="Clero"
-        intro={`Arcebispos, padres e seminaristas da ${general.name}.`}
-        crumbs={[{ href: "/clero", label: "Clero" }]}
+        kicker={pageKicker}
+        title={pageTitle}
+        intro={pageIntro}
+        crumbs={[{ href: "/clero", label: pageTitle }]}
       />
 
-      {SECTIONS.map((section) => {
-        const people = peopleFor(section);
-        if (people.length === 0) {
-          return (
-            <section key={section.category} id={section.id} className="site-section mx-auto w-full max-w-[1280px] px-4">
-              <p className="kicker">{section.kicker}</p>
-              <h2 className="mt-3 font-serif text-4xl">{section.title}</h2>
-              <div className="mt-8">
-                <OfficialNotice>
-                  Ainda não há nomes publicados nesta seção. O espaço está pronto para receber os dados oficiais.
-                </OfficialNotice>
-              </div>
-            </section>
-          );
-        }
+      {topBlocks.map((block, idx) => (
+        <FeaturedPerson key={block.id || `clero-top-${idx}`} {...block} />
+      ))}
 
-        return (
-          <section key={section.category} id={section.id} className="site-section mx-auto w-full max-w-[1280px] px-4">
-            <div>
-              <p className="kicker">{section.kicker}</p>
-              <h2 className="mt-3 font-serif text-4xl">{section.title}</h2>
-              <p className="mt-3 max-w-3xl text-stone">{section.intro}</p>
-            </div>
+      <section className="site-section mx-auto w-full max-w-[1280px] px-4">
+        <div className="max-w-3xl">
+          <p className="kicker">{pageKicker}</p>
+          <h2 className="mt-2 font-serif text-4xl text-ink">{pageTitle}</h2>
+          {pageIntro ? <p className="mt-3 text-stone">{pageIntro}</p> : null}
+        </div>
 
-            {section.layout === "padres" ? (
-              <div className="mt-8 grid gap-5 lg:grid-cols-4">
-                {people.map((person) => (
-                  <PortraitCard key={person.slug} person={person} compact />
-                ))}
-              </div>
-            ) : (
-              <div
-                className={`mt-8 grid gap-5 ${
-                  section.layout === "featured" ? "md:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"
-                }`}
-              >
-                {people.map((person) => (
-                  <PortraitCard key={person.slug} person={person} compact={section.layout !== "featured"} />
-                ))}
-              </div>
-            )}
-          </section>
-        );
-      })}
+        {councilMembers.length > 0 ? (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {councilMembers.map((person) => (
+              <PortraitCard key={person.slug} person={person} />
+            ))}
+          </div>
+        ) : !dynamicPage && topBlocks.length === 0 ? (
+          <div className="mt-8">
+            <OfficialNotice>
+              Ainda não há membros publicados nesta seção. Cadastre novos integrantes pelo painel administrativo em{" "}
+              <strong>Diretoria, Conselho &amp; Comunidades</strong>.
+            </OfficialNotice>
+          </div>
+        ) : null}
+      </section>
 
-      <KnowOrthodoxy />
+      {dynamicPage && dynamicPage.sections.length > 0 ? <ArticleBody page={dynamicPage} /> : null}
+
+      {bottomBlocks.map((block, idx) => (
+        <FeaturedPerson key={block.id || `clero-bottom-${idx}`} {...block} />
+      ))}
     </>
   );
 }

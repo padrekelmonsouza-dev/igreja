@@ -6,16 +6,125 @@ final class ApiBootstrap
     private static ?PDO $pdo = null;
     private static array $config = [];
 
-    public static function config(): array
+    private static function env(string $key): string
     {
-        if (empty(self::$config)) {
-            $configFile = dirname(__DIR__) . '/config.php';
-            if (file_exists($configFile)) {
-                self::$config = require $configFile;
-            } else {
-                self::$config = require dirname(__DIR__) . '/config.example.php';
+        $val = getenv($key);
+        if ($val !== false && $val !== '') {
+            return (string) $val;
+        }
+        if (!empty($_ENV[$key])) {
+            return (string) $_ENV[$key];
+        }
+        if (!empty($_SERVER[$key])) {
+            return (string) $_SERVER[$key];
+        }
+        return '';
+    }
+
+    /**
+     * Diretório persistente FORA de public_html (sobrevive a deploys automáticos do Git na Hostinger).
+     * Ex.: /home/u123456/domains/seudominio.com.br/.theotokos-storage
+     */
+    public static function persistentDir(): ?string
+    {
+        $candidates = [];
+        $custom = self::env('THEOTOKOS_STORAGE_DIR');
+        if ($custom !== '') {
+            $candidates[] = rtrim($custom, '/');
+        }
+        // Pasta pai de public_html (mesmo domínio, fora do document root sobrescrito pelo deploy)
+        $candidates[] = dirname(__DIR__, 3) . '/.theotokos-storage';
+        $home = self::env('HOME');
+        if ($home !== '') {
+            $candidates[] = rtrim($home, '/') . '/.theotokos-storage';
+        }
+
+        foreach ($candidates as $dir) {
+            if (@is_dir($dir) && @is_writable($dir)) {
+                return $dir;
+            }
+            $parent = dirname($dir);
+            if (@is_dir($parent) && @is_writable($parent)) {
+                if (@mkdir($dir, 0750, true) || @is_dir($dir)) {
+                    return $dir;
+                }
             }
         }
+        return null;
+    }
+
+    public static function persistentConfigPath(): ?string
+    {
+        $dir = self::persistentDir();
+        return $dir ? $dir . '/config.php' : null;
+    }
+
+    public static function persistentLockPath(): ?string
+    {
+        $dir = self::persistentDir();
+        return $dir ? $dir . '/setup.lock' : null;
+    }
+
+    public static function config(): array
+    {
+        if (!empty(self::$config)) {
+            return self::$config;
+        }
+
+        $cookieSecure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+
+        // 1. Variável de ambiente DATABASE_URL (Hostinger)
+        $dbUrl = self::env('DATABASE_URL');
+        if ($dbUrl !== '') {
+            $parts = parse_url($dbUrl);
+            if (is_array($parts) && !empty($parts['host']) && !empty($parts['path'])) {
+                self::$config = [
+                    'db_host' => $parts['host'],
+                    'db_port' => (string) ($parts['port'] ?? '3306'),
+                    'db_name' => ltrim((string) $parts['path'], '/'),
+                    'db_user' => isset($parts['user']) ? urldecode($parts['user']) : '',
+                    'db_pass' => isset($parts['pass']) ? urldecode($parts['pass']) : '',
+                    'cookie_secure' => $cookieSecure,
+                ];
+                return self::$config;
+            }
+        }
+
+        // 2. Variáveis de ambiente DB_NAME / DB_USER / DB_PASS
+        $envDbName = self::env('DB_NAME');
+        $envDbUser = self::env('DB_USER');
+        if ($envDbName !== '' && $envDbUser !== '') {
+            self::$config = [
+                'db_host' => self::env('DB_HOST') ?: '127.0.0.1',
+                'db_port' => self::env('DB_PORT') ?: '3306',
+                'db_name' => $envDbName,
+                'db_user' => $envDbUser,
+                'db_pass' => self::env('DB_PASS'),
+                'cookie_secure' => $cookieSecure,
+            ];
+            return self::$config;
+        }
+
+        // 3. Arquivo persistente FORA de public_html (não é apagado no deploy automático)
+        $persistentCfg = self::persistentConfigPath();
+        if ($persistentCfg && @file_exists($persistentCfg)) {
+            $loaded = require $persistentCfg;
+            if (is_array($loaded)) {
+                self::$config = $loaded;
+                return self::$config;
+            }
+        }
+
+        // 4. Arquivo local em api/config.php
+        $localCfg = dirname(__DIR__) . '/config.php';
+        if (file_exists($localCfg)) {
+            self::$config = require $localCfg;
+            return self::$config;
+        }
+
+        // 5. Fallback de exemplo
+        self::$config = require dirname(__DIR__) . '/config.example.php';
         return self::$config;
     }
 
@@ -224,18 +333,85 @@ final class ApiBootstrap
         }
 
         $subDir = date('Y-m');
-        $uploadsRoot = dirname(__DIR__, 2) . '/uploads/' . $subDir;
-        if (!is_dir($uploadsRoot) && !mkdir($uploadsRoot, 0755, true) && !is_dir($uploadsRoot)) {
-            self::error('Não foi possível criar diretório de uploads.', 500);
+        $filename = bin2hex(random_bytes(14)) . '.' . $allowed[$mime];
+
+        $publicDir = dirname(__DIR__, 2) . '/uploads/' . $subDir;
+        if (!is_dir($publicDir)) {
+            @mkdir($publicDir, 0755, true);
         }
 
-        $filename = bin2hex(random_bytes(14)) . '.' . $allowed[$mime];
-        $dest = $uploadsRoot . '/' . $filename;
+        $persistentDir = self::persistentDir();
+        $saved = false;
 
-        if (!move_uploaded_file($file['tmp_name'], $dest)) {
-            self::error('Falha ao gravar arquivo enviado.', 500);
+        if ($persistentDir) {
+            $persUploads = $persistentDir . '/uploads/' . $subDir;
+            if (!@is_dir($persUploads)) {
+                @mkdir($persUploads, 0755, true);
+            }
+            $persDest = $persUploads . '/' . $filename;
+            if (@move_uploaded_file($file['tmp_name'], $persDest)) {
+                $saved = true;
+                // Espelha também em public_html/uploads para entrega direta pelo Apache
+                if (@is_dir($publicDir)) {
+                    @copy($persDest, $publicDir . '/' . $filename);
+                }
+            }
+        }
+
+        if (!$saved) {
+            if (!is_dir($publicDir) && !mkdir($publicDir, 0755, true) && !is_dir($publicDir)) {
+                self::error('Não foi possível criar diretório de uploads.', 500);
+            }
+            if (!move_uploaded_file($file['tmp_name'], $publicDir . '/' . $filename)) {
+                self::error('Falha ao gravar arquivo enviado.', 500);
+            }
         }
 
         return '/uploads/' . $subDir . '/' . $filename;
+    }
+
+    /**
+     * Entrega mídia persistente salva fora de public_html caso um redeploy tenha limpo public_html/uploads/.
+     */
+    public static function servePersistentMedia(string $relPath): never
+    {
+        $clean = ltrim(str_replace('\\', '/', $relPath), '/');
+        if ($clean === '' || str_contains($clean, '..') || !preg_match('#^[a-zA-Z0-9._/-]+$#', $clean)) {
+            http_response_code(400);
+            exit('Invalid media path');
+        }
+
+        $persistentDir = self::persistentDir();
+        $source = $persistentDir ? $persistentDir . '/uploads/' . $clean : null;
+
+        if (!$source || !@is_file($source)) {
+            http_response_code(404);
+            exit('Not Found');
+        }
+
+        // Restaura cópia em public_html/uploads/ para acelerar próximos acessos
+        $publicTarget = dirname(__DIR__, 2) . '/uploads/' . $clean;
+        $publicParent = dirname($publicTarget);
+        if (!@is_dir($publicParent)) {
+            @mkdir($publicParent, 0755, true);
+        }
+        if (@is_dir($publicParent) && !@is_file($publicTarget)) {
+            @copy($source, $publicTarget);
+        }
+
+        $ext = strtolower(pathinfo($source, PATHINFO_EXTENSION));
+        $mimeMap = [
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            'mp4' => 'video/mp4',
+            'pdf' => 'application/pdf',
+        ];
+        header('Content-Type: ' . ($mimeMap[$ext] ?? 'application/octet-stream'));
+        header('Content-Length: ' . (string) filesize($source));
+        header('Cache-Control: public, max-age=31536000, immutable');
+        readfile($source);
+        exit;
     }
 }

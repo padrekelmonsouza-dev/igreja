@@ -1,14 +1,20 @@
-# Igreja Ortodoxa Grega no Brasil — Hostinger / Apache
+# Associação Theotokos — Hostinger / Apache (SPA + PHP 8 API)
 
+Options -Indexes
 DirectorySlash Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
+  # Não reescrever chamadas à API PHP, uploads nem proxies PHP
+  RewriteRule ^api(/.*)?$ - [L]
+  RewriteRule ^uploads(/.*)?$ - [L]
   RewriteRule ^index\.html$ - [L]
   RewriteRule ^vatican-article\.php$ - [L]
+
   RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.html [L]
 </IfModule>
 

@@ -260,12 +260,20 @@ export function AdminClergyCommunitiesPage() {
             Comunidades & Paróquias ({commQuery.data?.communities.length ?? 0})
           </button>
         </div>
-        <Link
-          to="/admin/paginas?path=/arcebispos"
-          className="rounded-xl border border-burgundy/25 bg-white px-3.5 py-2 text-xs font-bold text-burgundy hover:bg-burgundy/5"
-        >
-          Textos & Destaques de /arcebispos →
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/admin/paginas?path=/arcebispos"
+            className="rounded-xl border border-burgundy/25 bg-white px-3.5 py-2 text-xs font-bold text-burgundy hover:bg-burgundy/5"
+          >
+            Textos & Destaques de /arcebispos →
+          </Link>
+          <Link
+            to="/admin/paginas?path=/clero"
+            className="rounded-xl border border-burgundy/25 bg-white px-3.5 py-2 text-xs font-bold text-burgundy hover:bg-burgundy/5"
+          >
+            Textos & Destaques de /clero →
+          </Link>
+        </div>
       </div>
 
       {tab === "clergy" ? (

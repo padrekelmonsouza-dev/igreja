@@ -10,6 +10,10 @@ if ($method === 'OPTIONS') {
     exit;
 }
 
+if ($method === 'GET' && !empty($_GET['media'])) {
+    ApiBootstrap::servePersistentMedia((string) $_GET['media']);
+}
+
 $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/api', PHP_URL_PATH) ?: '/api';
 $route = preg_replace('#^/api/?#', '', $uriPath) ?? '';
 $route = trim($route, '/');

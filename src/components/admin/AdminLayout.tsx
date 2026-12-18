@@ -44,7 +44,7 @@ const ADMIN_NAV: NavEntry[] = [
   { to: "/admin/paginas", label: "Páginas & Artigos", icon: FileText, roles: ["admin", "editor"] },
   { to: "/admin/identidade-home", label: "Identidade, Home & Hubs", icon: Globe, roles: ["admin", "editor"] },
   { to: "/admin/liturgia-calendario", label: "Liturgia, Sacramentos & Cal.", icon: Calendar, roles: ["admin", "editor"] },
-  { to: "/admin/clero-comunidades", label: "Clero & Comunidades", icon: BookOpen, roles: ["admin", "editor"] },
+  { to: "/admin/clero-comunidades", label: "Diretoria, Conselho & Com.", icon: BookOpen, roles: ["admin", "editor"] },
   { to: "/admin/publicacoes", label: "Notícias, Vídeos & Agenda", icon: Newspaper, roles: ["admin", "editor"] },
   { to: "/admin/faq-glossario", label: "FAQ & Glossário", icon: HelpCircle, roles: ["admin", "editor"] },
   { to: "/admin/loja", label: "Loja & Produtos", icon: ShoppingBag, roles: ["admin", "lojista"] },

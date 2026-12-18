@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Plus, Save, Search, Trash2 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { FeaturedBlockEditor, createEmptyFeaturedBlock } from "@/components/admin/FeaturedBlockEditor";
@@ -48,6 +48,7 @@ export function AdminPagesPage() {
   });
 
   const pages = data?.pages || [];
+  const appliedTargetRef = useRef<string>("");
 
   const syncFeaturedForPath = (path: string, homeData?: HomePageContent) => {
     const source = homeData || settingsData?.home;
@@ -70,14 +71,17 @@ export function AdminPagesPage() {
 
   useEffect(() => {
     if (!pages.length) return;
-    if (targetPath && selectedId === null) {
-      const found = pages.find((p) => p.path === targetPath);
+    if (targetPath && appliedTargetRef.current !== targetPath) {
+      appliedTargetRef.current = targetPath;
+      const cleanTarget = normalizePagePath(targetPath);
+      const found = pages.find((p) => normalizePagePath(p.path) === cleanTarget);
       if (found) {
         selectPage(found);
       } else {
         setSelectedId("new");
-        setForm({ ...EMPTY_PAGE, path: targetPath, title: targetPath.replace(/^\//, "").replace(/-/g, " ") });
+        setForm({ ...EMPTY_PAGE, path: cleanTarget, title: cleanTarget.replace(/^\//, "").replace(/-/g, " ") });
         setRelatedText("");
+        syncFeaturedForPath(cleanTarget);
       }
       return;
     }
