@@ -4,3 +4,11 @@ dist
 *.local
 .env
 .env.*
+.local-data
+public/api/config.php
+public/api/setup.lock
+public/uploads/*
+!public/uploads/.htaccess
+!public/uploads/2026-12/
+!public/uploads/2026-12/*
+/uploads/

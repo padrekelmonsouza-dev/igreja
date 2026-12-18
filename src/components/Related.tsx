@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ARTICLES } from "../data/content";
+import { useSite } from "../contexts/SiteContext";
 import { REDIRECTS } from "../data/redirects";
 
 function resolvePath(path: string) {
@@ -7,8 +7,9 @@ function resolvePath(path: string) {
 }
 
 export function Related({ paths }: { paths?: string[] }) {
+  const { data } = useSite();
   const pages = (paths || [])
-    .map((path) => ARTICLES.find((page) => page.path === resolvePath(path) || page.path === path))
+    .map((path) => data.pages.find((page) => page.path === resolvePath(path) || page.path === path))
     .filter(Boolean);
 
   if (pages.length === 0) return null;

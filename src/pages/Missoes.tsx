@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { PageHero } from "../components/Article";
 import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
-import { NavIcon } from "../components/NavIcon";
-import { MISSION_PATHS, MISSION_TOPICS, type MissionPath, type MissionTopic } from "../data/missions";
+import { NavIcon, type NavIconName } from "../components/NavIcon";
+import { useSite } from "../contexts/SiteContext";
+import type { LiturgicalCardItem, LiturgicalTopicItem } from "../types/cms";
 
 type ModalItem =
-  | { kind: "path"; data: MissionPath }
-  | { kind: "topic"; data: MissionTopic };
+  | { kind: "path"; data: LiturgicalCardItem }
+  | { kind: "topic"; data: LiturgicalTopicItem };
 
 function MissaoModal({ item, onClose }: { item: ModalItem; onClose: () => void }) {
   const titleId = useId();
@@ -54,7 +55,7 @@ function MissaoModal({ item, onClose }: { item: ModalItem; onClose: () => void }
           <div className="flex min-w-0 items-start gap-3">
             {isPath ? null : (
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-burgundy text-gold-soft ring-1 ring-gold/30">
-                <NavIcon name={item.data.icon} className="h-6 w-6" />
+                <NavIcon name={item.data.icon as NavIconName} className="h-6 w-6" />
               </span>
             )}
             <div>
@@ -75,8 +76,8 @@ function MissaoModal({ item, onClose }: { item: ModalItem; onClose: () => void }
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-5">
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-3 text-base leading-7 text-ink first:mt-0">
+          {paragraphs.map((paragraph, idx) => (
+            <p key={idx} className="mt-3 text-base leading-7 text-ink first:mt-0">
               {paragraph}
             </p>
           ))}
@@ -86,7 +87,7 @@ function MissaoModal({ item, onClose }: { item: ModalItem; onClose: () => void }
   );
 }
 
-function PathCard({ path, onOpen }: { path: MissionPath; onOpen: () => void }) {
+function PathCard({ path, onOpen }: { path: LiturgicalCardItem; onOpen: () => void }) {
   return (
     <button
       type="button"
@@ -110,7 +111,7 @@ function PathCard({ path, onOpen }: { path: MissionPath; onOpen: () => void }) {
   );
 }
 
-function TopicCard({ topic, onOpen }: { topic: MissionTopic; onOpen: () => void }) {
+function TopicCard({ topic, onOpen }: { topic: LiturgicalTopicItem; onOpen: () => void }) {
   return (
     <button
       type="button"
@@ -118,7 +119,7 @@ function TopicCard({ topic, onOpen }: { topic: MissionTopic; onOpen: () => void 
       className="group flex h-full flex-col rounded-[1.75rem] bg-white p-6 text-left shadow-card ring-1 ring-burgundy/10 transition hover:-translate-y-0.5"
     >
       <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[linear-gradient(160deg,#6E121C,#9B2430)] text-gold-soft shadow-[inset_0_1px_0_rgba(255,255,255,.22)]">
-        <NavIcon name={topic.icon} className="h-7 w-7" />
+        <NavIcon name={topic.icon as NavIconName} className="h-7 w-7" />
       </span>
       <h3 className="mt-5 font-serif text-2xl leading-tight text-ink">{topic.title}</h3>
       <p className="mt-2 text-sm leading-6 text-stone">{topic.summary}</p>
@@ -127,14 +128,15 @@ function TopicCard({ topic, onOpen }: { topic: MissionTopic; onOpen: () => void 
 }
 
 export function Missoes() {
+  const { liturgical } = useSite();
   const [open, setOpen] = useState<ModalItem | null>(null);
 
   return (
     <>
       <PageHero
-        kicker="Ide e fazei discípulos"
-        title="Missões"
-        intro="A missão ortodoxa anuncia Cristo, planta comunidades e forma discípulos na Tradição da Igreja."
+        kicker={liturgical.missionsHero.kicker}
+        title={liturgical.missionsHero.title}
+        intro={liturgical.missionsHero.intro}
         crumbs={[{ href: "/missoes", label: "Missões" }]}
       />
 
@@ -143,12 +145,12 @@ export function Missoes() {
           <p className="kicker">A missão da Igreja</p>
           <h2 className="mt-3 font-serif text-4xl">Anunciar, plantar e formar.</h2>
           <p className="mt-3 max-w-3xl text-stone">
-            O sentido da missão, a presença no Brasil, as comunidades e o modo de ajudar. Cada card abre a
-            explicação completa.
+            O sentido da missão, a presença no Brasil, as comunidades e o modo de ajudar. Cada card abre a explicação
+            completa.
           </p>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {MISSION_PATHS.map((path) => (
+          {liturgical.missionsPaths.map((path) => (
             <PathCard key={path.slug} path={path} onOpen={() => setOpen({ kind: "path", data: path })} />
           ))}
         </div>
@@ -163,7 +165,7 @@ export function Missoes() {
           </p>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {MISSION_TOPICS.map((topic) => (
+          {liturgical.missionsTopics.map((topic) => (
             <TopicCard key={topic.slug} topic={topic} onOpen={() => setOpen({ kind: "topic", data: topic })} />
           ))}
         </div>

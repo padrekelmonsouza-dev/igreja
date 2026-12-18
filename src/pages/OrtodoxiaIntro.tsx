@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArticleBody, PageHero } from "../components/Article";
 import { Related } from "../components/Related";
-import { getArticle } from "../data/content";
-import { FAQ_ITEMS, type FaqItem } from "../data/faq";
+import { useSite } from "../contexts/SiteContext";
 
 const INTRO_QUESTIONS = [
   "O que é a Igreja Ortodoxa?",
@@ -18,11 +17,11 @@ const INTRO_QUESTIONS = [
 ];
 
 export function OrtodoxiaIntro() {
-  const page = getArticle("/ortodoxia/o-que-e-a-ortodoxia");
+  const { data, getPage } = useSite();
+  const page = getPage("/ortodoxia/o-que-e-a-ortodoxia");
   if (!page) return null;
-  const faq = INTRO_QUESTIONS.map((question) => FAQ_ITEMS.find((item) => item.question === question)).filter(
-    (item): item is FaqItem => Boolean(item),
-  );
+
+  const faq = INTRO_QUESTIONS.map((question) => data.faq.find((item) => item.question === question)).filter(Boolean);
 
   return (
     <>
@@ -41,7 +40,7 @@ export function OrtodoxiaIntro() {
         <div className="mt-6 space-y-4">
           {faq.map((item) =>
             item ? (
-              <article key={item.question} className="rounded-2xl border border-burgundy/10 bg-white p-5">
+              <article key={item.id} className="rounded-2xl border border-burgundy/10 bg-white p-5">
                 <h3 className="font-serif text-xl">{item.question}</h3>
                 <p className="mt-2 leading-7 text-[#3a342d]">{item.answer}</p>
                 {item.href ? (

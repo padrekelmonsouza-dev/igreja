@@ -1,10 +1,12 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { PageHero } from "../components/Article";
 import { OfficialNotice } from "../components/ShareBar";
-import { getCommunity, mapsEmbedUrl, mapsSearchUrl, whatsappUrl } from "../data/communities";
+import { useSite } from "../contexts/SiteContext";
+import { mapsEmbedUrl, mapsSearchUrl, whatsappUrl } from "../data/communities";
 import { trackEvent } from "../lib/analytics";
 
 export function CommunityPage() {
+  const { getCommunity } = useSite();
   const { slug } = useParams();
   const community = slug ? getCommunity(slug) : undefined;
 
@@ -20,16 +22,26 @@ export function CommunityPage() {
         intro={community.summary}
         crumbs={[
           { href: "/comunidades", label: "Comunidades" },
-          { href: community.href, label: community.city },
+          { href: `/comunidades/${community.slug}`, label: community.city },
         ]}
       />
       <section className="site-section mx-auto grid w-full max-w-site gap-8 px-4 lg:grid-cols-[1fr_1fr]">
         <div className="space-y-5">
-          {community.patron ? <p><strong>Padroeiro:</strong> {community.patron}</p> : null}
+          {community.patron ? (
+            <p>
+              <strong>Padroeiro:</strong> {community.patron}
+            </p>
+          ) : null}
           {community.clergy ? (
             <p>
               <strong>Sacerdote:</strong>{" "}
-              {community.clergyHref ? <Link className="underline underline-offset-4" to={community.clergyHref}>{community.clergy}</Link> : community.clergy}
+              {community.clergyHref ? (
+                <Link className="underline underline-offset-4" to={community.clergyHref}>
+                  {community.clergy}
+                </Link>
+              ) : (
+                community.clergy
+              )}
             </p>
           ) : null}
           {community.address ? (
@@ -41,13 +53,25 @@ export function CommunityPage() {
           {community.phone ? (
             <p>
               <strong>Telefone:</strong>{" "}
-              <a className="underline underline-offset-4" href={`tel:${community.phone.replace(/\D/g, "")}`} onClick={() => trackEvent("click_phone", { community: community.slug })}>
+              <a
+                className="underline underline-offset-4"
+                href={`tel:${community.phone.replace(/\D/g, "")}`}
+                onClick={() => trackEvent("click_phone", { community: community.slug })}
+              >
                 {community.phone}
               </a>
             </p>
           ) : null}
+          {community.email ? (
+            <p>
+              <strong>E-mail:</strong>{" "}
+              <a className="underline underline-offset-4" href={`mailto:${community.email}`}>
+                {community.email}
+              </a>
+            </p>
+          ) : null}
           {community.scheduleNote ? <p className="text-stone">{community.scheduleNote}</p> : null}
-          {community.pendingOfficial ? (
+          {community.pendingOfficial.length > 0 ? (
             <OfficialNotice>
               Informações oficiais ainda necessárias: {community.pendingOfficial.join(", ")}.
             </OfficialNotice>

@@ -2,20 +2,22 @@ import { FormEvent, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
 import { OfficialNotice } from "../components/ShareBar";
-import { COMMUNITIES, mapsEmbedUrl, mapsSearchUrl } from "../data/communities";
+import { useSite } from "../contexts/SiteContext";
+import { mapsEmbedUrl, mapsSearchUrl } from "../data/communities";
 import { trackEvent } from "../lib/analytics";
 
 export function Comunidades() {
+  const { data, general } = useSite();
   const [query, setQuery] = useState("");
   const results = useMemo(() => {
     const term = query.trim().toLowerCase();
-    if (!term) return COMMUNITIES;
-    return COMMUNITIES.filter((item) =>
+    if (!term) return data.communities;
+    return data.communities.filter((item) =>
       `${item.state} ${item.city} ${item.name} ${item.clergy || ""}`.toLowerCase().includes(term),
     );
-  }, [query]);
+  }, [query, data.communities]);
 
-  const mapped = COMMUNITIES.find((item) => item.mapsQuery);
+  const mapped = data.communities.find((item) => item.mapsQuery);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -26,7 +28,7 @@ export function Comunidades() {
       <PageHero
         kicker="Comunidades"
         title="Encontre uma Igreja"
-        intro="Comunidades da Associação Theotokos com os dados oficiais já publicados. Novos endereços serão acrescentados somente quando confirmados."
+        intro={`Comunidades da ${general.name} com os dados oficiais já publicados.`}
         crumbs={[{ href: "/comunidades", label: "Comunidades" }]}
       />
       <section className="site-section mx-auto w-full max-w-site px-4">
@@ -58,7 +60,7 @@ export function Comunidades() {
                   {community.address ? <p className="mt-3">{community.address}</p> : null}
                   {community.scheduleNote ? <p className="mt-2">{community.scheduleNote}</p> : null}
                   {community.clergy ? <p className="mt-2">{community.clergy}</p> : null}
-                  {community.pendingOfficial ? (
+                  {community.pendingOfficial.length > 0 ? (
                     <div className="mt-4">
                       <OfficialNotice>
                         Ainda não publicados: {community.pendingOfficial.join(", ")}.
@@ -66,7 +68,7 @@ export function Comunidades() {
                     </div>
                   ) : null}
                   <div className="mt-5 flex flex-wrap gap-3">
-                    <Link className="btn btn-burgundy min-h-11 px-5" to={community.href}>
+                    <Link className="btn btn-burgundy min-h-11 px-5" to={`/comunidades/${community.slug}`}>
                       Ver comunidade
                     </Link>
                     {community.mapsQuery ? (

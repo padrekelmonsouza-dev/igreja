@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { PageHero } from "../components/Article";
 import { PhotoTimeline } from "../components/PhotoTimeline";
-import { getClergy, isArchbishop } from "../data/clergy";
+import { useSite } from "../contexts/SiteContext";
 
 export function ClergyProfile() {
+  const { getClergy, isArchbishop } = useSite();
   const { slug } = useParams();
   const [openSection, setOpenSection] = useState<string | null>(null);
   const person = slug ? getClergy(slug) : undefined;

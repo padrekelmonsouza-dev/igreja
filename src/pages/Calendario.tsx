@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
 import { OfficialNotice } from "../components/ShareBar";
-import { LITURGICAL_FASTS, LITURGICAL_NOTE, MAJOR_FEASTS, MONTH_NAMES, WEEKDAY_NAMES } from "../data/calendar";
-import { getArticle } from "../data/content";
+import { useSite } from "../contexts/SiteContext";
+import { MONTH_NAMES, WEEKDAY_NAMES } from "../data/calendar";
 
 export function Calendario() {
-  const article = getArticle("/calendario");
+  const { liturgical, getPage } = useSite();
+  const article = getPage("/calendario");
   const today = new Date();
   const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
 
@@ -67,7 +68,7 @@ export function Calendario() {
             </div>
           </div>
           <div className="mt-6">
-            <OfficialNotice>{LITURGICAL_NOTE}</OfficialNotice>
+            <OfficialNotice>{liturgical.calendarNote}</OfficialNotice>
           </div>
         </div>
         <aside className="space-y-6">
@@ -84,7 +85,7 @@ export function Calendario() {
           <div className="rounded-3xl border border-burgundy/10 bg-white p-6">
             <h2 className="font-serif text-2xl">Grandes festas</h2>
             <ul className="mt-4 space-y-3">
-              {MAJOR_FEASTS.map((feast) => (
+              {liturgical.majorFeasts.map((feast) => (
                 <li key={feast.name}>
                   <strong>{feast.name}.</strong> {feast.description}
                 </li>
@@ -94,7 +95,7 @@ export function Calendario() {
           <div className="rounded-3xl border border-burgundy/10 bg-white p-6">
             <h2 className="font-serif text-2xl">Jejuns</h2>
             <ul className="mt-4 space-y-3">
-              {LITURGICAL_FASTS.map((fast) => (
+              {liturgical.liturgicalFasts.map((fast) => (
                 <li key={fast.name}>
                   <strong>{fast.name}.</strong> {fast.description}
                 </li>
@@ -108,8 +109,8 @@ export function Calendario() {
           {article.sections.map((section) => (
             <section key={section.title} className="mb-8">
               <h2 className="font-serif text-3xl">{section.title}</h2>
-              {section.body.map((paragraph) => (
-                <p key={paragraph} className="mt-3 text-lg leading-8 text-[#3a342d]">
+              {section.body.map((paragraph, idx) => (
+                <p key={idx} className="mt-3 text-lg leading-8 text-[#3a342d]">
                   {paragraph}
                 </p>
               ))}

@@ -27,7 +27,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   const [loadingWeb, setLoadingWeb] = useState(false);
   const titleId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const debounceRef = useRef<number | undefined>(undefined);
 
   const answer = useMemo(() => (open ? answerQuery(query, liveExternal) : null), [open, query, liveExternal]);
 

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { formatPrice, getProduct, STORE_WHATSAPP } from "../data/store";
+import { useSite } from "../contexts/SiteContext";
+import { formatPrice } from "../data/store";
 
 type CartLine = { slug: string; qty: number };
 
@@ -21,7 +22,7 @@ function readCart(): CartLine[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? (JSON.parse(raw) as CartLine[]) : [];
-    return parsed.filter((line) => getProduct(line.slug) && line.qty > 0);
+    return parsed.filter((line) => line.slug && line.qty > 0);
   } catch {
     return [];
   }
@@ -35,7 +36,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
     } catch {
-      /* armazenamento indisponível: o carrinho vale só nesta visita */
+      // ignore storage errors
     }
   }, [lines]);
 
@@ -85,6 +86,7 @@ export function BagIcon({ className }: { className?: string }) {
 }
 
 function CartDrawer() {
+  const { general, getProduct } = useSite();
   const { lines, open, setOpen, setQty, remove, clear } = useCart();
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
@@ -104,15 +106,21 @@ function CartDrawer() {
     };
   }, [open, setOpen]);
 
-  const items = lines.map((line) => ({ ...line, product: getProduct(line.slug)! }));
-  const priced = items.every((item) => item.product.price !== undefined);
+  const items = lines
+    .map((line) => {
+      const product = getProduct(line.slug);
+      return product ? { ...line, product } : null;
+    })
+    .filter((x): x is { slug: string; qty: number; product: NonNullable<ReturnType<typeof getProduct>> } => Boolean(x));
+
+  const priced = items.length > 0 && items.every((item) => item.product.price !== null && item.product.price !== undefined);
   const total = items.reduce((sum, item) => sum + (item.product.price || 0) * item.qty, 0);
 
   function checkout() {
     const message = [
-      "Olá! Gostaria de fazer um pedido na lojinha da Igreja Ortodoxa:",
+      `Olá! Gostaria de fazer um pedido na lojinha da ${general.name}:`,
       "",
-      ...items.map((item) => `• ${item.qty}x ${item.product.name} (${formatPrice(item.product.price)})`),
+      ...items.map((item) => `• ${item.qty}x ${item.product.name} (${formatPrice(item.product.price ?? undefined)})`),
       priced ? `\nTotal: ${formatPrice(total)}` : "",
       name ? `\nNome: ${name}` : "",
       city ? `Cidade/UF: ${city}` : "",
@@ -120,7 +128,7 @@ function CartDrawer() {
     ]
       .filter(Boolean)
       .join("\n");
-    window.open(`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+    window.open(`https://wa.me/${general.storeWhatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
   }
 
   return (
@@ -167,7 +175,7 @@ function CartDrawer() {
               ☦
             </span>
             <p className="font-serif text-2xl text-ink">Seu carrinho está vazio</p>
-            <p className="text-sm text-stone">Escolha um livro ou um komboskini na lojinha.</p>
+            <p className="text-sm text-stone">Escolha um produto na lojinha.</p>
           </div>
         ) : (
           <>
@@ -177,7 +185,7 @@ function CartDrawer() {
                   <img src={product.image} alt="" className="h-24 w-20 shrink-0 rounded-xl object-cover" />
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="font-serif text-lg leading-tight text-ink">{product.name}</p>
-                    <p className="text-xs text-stone">{formatPrice(product.price)}</p>
+                    <p className="text-xs text-stone">{formatPrice(product.price ?? undefined)}</p>
                     <div className="mt-auto flex items-center justify-between pt-2">
                       <div className="flex items-center rounded-full ring-1 ring-burgundy/20">
                         <button
@@ -248,9 +256,6 @@ function CartDrawer() {
                 onClick={checkout}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1f8f4e] px-5 py-3.5 font-semibold text-white shadow-card transition hover:bg-[#187a42]"
               >
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-                  <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.1-4.7-4-4.9-4.2-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z" />
-                </svg>
                 Finalizar pedido pelo WhatsApp
               </button>
               <button

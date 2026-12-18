@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { LATEST_EVENT_ARTICLE, LATEST_FEATURED_VIDEO, LATEST_SIDE_VIDEOS } from "../data/latestEvents";
+import { useSite } from "../contexts/SiteContext";
 
 function PlayIcon({ className = "h-6 w-6" }: { className?: string }) {
   return (
@@ -65,22 +65,25 @@ function VideoModal({ src, onClose }: { src: string; onClose: () => void }) {
 }
 
 export function LatestEvents() {
+  const { data } = useSite();
   const [active, setActive] = useState<string | null>(null);
-  const article = LATEST_EVENT_ARTICLE;
+  const article = data.home.latestEventArticle;
+  const featuredVideo = data.home.latestFeaturedVideo;
+  const sideVideos = data.home.latestSideVideos;
 
   return (
     <section id="ultimos-eventos" className="site-section mx-auto w-full max-w-[1280px] px-4">
       <p className="kicker">Últimos eventos e notícias</p>
       <h2 className="mt-3 font-serif text-4xl">I Encontro de Padres e Pastores.</h2>
       <p className="mt-3 max-w-3xl text-stone">
-        Encontro realizado em São Paulo, em 21 de setembro de 2026: matéria e registros em vídeo.
+        Encontro realizado em São Paulo, em {article.date}: matéria e registros em vídeo.
       </p>
 
       <div className="mt-8 grid w-full grid-cols-1 items-start gap-5 lg:grid-cols-[30%_70%]">
         <div className="aspect-[1125/1936] w-full justify-self-start overflow-hidden rounded-[1.75rem] bg-ink shadow-card">
           <video
-            src={LATEST_FEATURED_VIDEO.src}
-            poster={LATEST_FEATURED_VIDEO.poster}
+            src={featuredVideo.src}
+            poster={featuredVideo.poster}
             className="h-full w-full object-cover"
             controls
             playsInline
@@ -99,18 +102,20 @@ export function LatestEvents() {
             {" · "}
             {article.author}
           </p>
-          <a
-            href={article.href}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.16em] text-burgundy"
-          >
-            Ler a matéria no Portal VV8
-            <span aria-hidden="true">→</span>
-          </a>
+          {article.href ? (
+            <a
+              href={article.href}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.16em] text-burgundy"
+            >
+              Ler a matéria completa
+              <span aria-hidden="true">→</span>
+            </a>
+          ) : null}
 
           <div className="mt-4 grid min-h-0 flex-1 grid-cols-3 gap-2">
-            {LATEST_SIDE_VIDEOS.map((video) => (
+            {sideVideos.map((video) => (
               <button
                 key={video.src}
                 type="button"

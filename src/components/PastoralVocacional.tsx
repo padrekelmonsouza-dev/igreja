@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
-import { SITE, SITE_CONTACT } from "../data/site";
+import { useSite } from "../contexts/SiteContext";
+import { apiFetch } from "../lib/api";
 
 function cleanField(value: FormDataEntryValue | null, max: number) {
   return String(value || "")
@@ -10,7 +11,8 @@ function cleanField(value: FormDataEntryValue | null, max: number) {
 }
 
 function VocationalContactForm() {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const { general } = useSite();
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,18 +24,15 @@ function VocationalContactForm() {
       phone: cleanField(data.get("phone"), 40),
       email: cleanField(data.get("email"), 120),
       message: cleanField(data.get("message"), 2000),
-      _subject: "Pastoral Vocacional — contato pelo portal",
     };
 
     setStatus("sending");
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${SITE_CONTACT.vocationalEmail}`, {
+      await apiFetch("/api/public/vocational", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!response.ok) throw new Error("send failed");
       setStatus("sent");
       form.reset();
     } catch {
@@ -45,7 +44,9 @@ function VocationalContactForm() {
         "",
         payload.message,
       ].join("\n");
-      window.location.href = `mailto:${SITE_CONTACT.vocationalEmail}?subject=${encodeURIComponent(payload._subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = `mailto:${general.vocationalEmail}?subject=${encodeURIComponent(
+        "Pastoral Vocacional — contato pelo portal",
+      )}&body=${encodeURIComponent(body)}`;
       setStatus("sent");
       form.reset();
     }
@@ -90,7 +91,7 @@ function VocationalContactForm() {
       </div>
       {status === "sent" ? (
         <p className="mt-3 text-sm leading-5 text-gold-soft" role="status">
-          Mensagem encaminhada para {SITE_CONTACT.vocationalEmail}.
+          Mensagem registrada com sucesso! Nossa equipe pastoral entrará em contato.
         </p>
       ) : null}
       <button className="btn btn-gold mt-3 h-10 w-full px-5 text-sm sm:w-auto" type="submit" disabled={status === "sending"}>
@@ -101,67 +102,40 @@ function VocationalContactForm() {
 }
 
 export function PastoralVocacional() {
+  const { general } = useSite();
   return (
     <section id="pastoral-vocacional" className="full-bleed relative overflow-hidden text-white">
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat [background-attachment:fixed]"
-        style={{ backgroundImage: `url(${SITE.heroImage})` }}
+        style={{ backgroundImage: `url(${general.pastoralBgImage || general.heroImage})` }}
         aria-hidden="true"
       />
       <div className="absolute inset-0 bg-burgundy/80" aria-hidden="true" />
       <div className="relative mx-auto grid w-full max-w-[1280px] grid-cols-1 items-stretch gap-5 px-4 py-8 lg:grid-cols-2 lg:gap-6">
         <div className="min-w-0 w-full">
-          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-gold-soft">O Senhor chama</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-gold-soft">{general.pastoralKicker}</p>
           <h2 className="mt-2 font-serif text-4xl leading-[0.95] text-gold-soft sm:text-[2.75rem]">
-            Pastoral Vocacional
+            {general.pastoralTitle}
           </h2>
           <p className="mt-3 max-w-lg font-serif text-xl leading-snug text-white sm:text-2xl">
-            Você já pensou em dedicar sua vida a Deus servindo aos irmãos?
+            {general.pastoralHeadline}
           </p>
-          <p className="mt-3 max-w-lg text-sm leading-6 text-ivory/85">
-            Não é preciso ter todas as respostas. Se o coração se inquieta, a Igreja escuta, discerne e acompanha cada
-            vocação sob o amparo da Santíssima Theotokos.
-          </p>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-ivory/85">{general.pastoralDescription}</p>
           <ul className="mt-5 space-y-3">
-            {[
-              {
-                title: "Missionário ortodoxo",
-                text: "Leve o Evangelho e a Tradição Apostólica a quem ainda não encontrou a Igreja.",
-              },
-              {
-                title: "Monge",
-                text: "Entregue os dias à oração, ao silêncio e à vida comum no mosteiro.",
-              },
-              {
-                title: "Padre",
-                text: "Celebre a Divina Liturgia e caminhe com o povo que Deus lhe confiar.",
-              },
-            ].map((item) => (
+            {(general.pastoralItems || []).map((item) => (
               <li key={item.title}>
-                <p className="font-serif text-lg leading-tight text-gold-soft">{item.title}</p>
-                <p className="mt-0.5 text-sm leading-5 text-ivory/85">{item.text}</p>
+                <p className="text-sm leading-5 text-ivory/85">
+                  <span className="font-serif text-base font-bold text-gold-soft">{item.title}: </span>
+                  {item.text}
+                </p>
               </li>
             ))}
           </ul>
-          <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-soft">
-              Padre Diretor Vocacional
-            </p>
-            <p className="mt-1 font-serif text-xl leading-tight">
-              <Link to="/igreja/hierarquia/padre-aquila" className="transition hover:text-gold-soft">
-                Padre Aquila Peroba
-              </Link>
-            </p>
-            <p className="mt-1 text-xs leading-5 text-ivory/70">
-              Escreva ao lado. Sua mensagem chega a{" "}
-              <a href={`mailto:${SITE_CONTACT.vocationalEmail}`} className="text-gold-soft hover:text-gold">
-                {SITE_CONTACT.vocationalEmail}
-              </a>
-              .
-            </p>
-          </div>
+          <Link className="btn btn-gold mt-5 inline-flex h-10 px-5 text-sm" to="/contato">
+            Conversar com um sacerdote
+          </Link>
         </div>
-        <div className="flex min-h-0 min-w-0 w-full">
+        <div className="min-w-0 w-full">
           <VocationalContactForm />
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { COMMUNITIES } from "../data/communities";
+import { useSite } from "../contexts/SiteContext";
 import { BibleCard } from "./BibleCard";
 
 const TOPICS = [
@@ -10,6 +10,9 @@ const TOPICS = [
 ];
 
 export function KnowOrthodoxy() {
+  const { data, general } = useSite();
+  const phone = data.communities[0]?.phone || general.monasteryPhone;
+
   return (
     <section id="conheca-a-ortodoxia" className="site-section mx-auto w-full max-w-[1280px] px-4">
       <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)]">
@@ -31,7 +34,7 @@ export function KnowOrthodoxy() {
           <h3 className="mt-3 font-serif text-3xl leading-tight text-[#6E121C]">A vida da Igreja se mede pela liturgia.</h3>
           <p className="mt-3 text-[#6E121C]">
             Horários e datas específicas devem ser confirmados com cada comunidade. O Mosteiro de São Basílio pede
-            contato prévio: {COMMUNITIES[0].phone}.
+            contato prévio: {phone}.
           </p>
           <div className="mt-5 rounded-2xl bg-ivory p-5 ring-1 ring-burgundy/10">
             <p className="text-sm uppercase tracking-[0.2em] text-[#6E121C]">Próxima celebração</p>
@@ -45,13 +48,11 @@ export function KnowOrthodoxy() {
               Ver calendário litúrgico
             </Link>
             <Link className="btn btn-outline-dark" to="/comunidades">
-              Encontrar uma Igreja
+              Encontrar comunidade
             </Link>
           </div>
         </div>
-        <div className="h-full lg:justify-self-end lg:w-full">
-          <BibleCard />
-        </div>
+        <BibleCard />
       </div>
     </section>
   );

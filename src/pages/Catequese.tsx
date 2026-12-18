@@ -1,17 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { PageHero } from "../components/Article";
 import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
-import { NavIcon } from "../components/NavIcon";
-import {
-  CATECHESIS_PATHS,
-  CATECHESIS_TOPICS,
-  type CatechesisPath,
-  type CatechesisTopic,
-} from "../data/catechesis";
+import { NavIcon, type NavIconName } from "../components/NavIcon";
+import { useSite } from "../contexts/SiteContext";
+import type { LiturgicalCardItem, LiturgicalTopicItem } from "../types/cms";
 
 type ModalItem =
-  | { kind: "path"; data: CatechesisPath }
-  | { kind: "topic"; data: CatechesisTopic };
+  | { kind: "path"; data: LiturgicalCardItem }
+  | { kind: "topic"; data: LiturgicalTopicItem };
 
 function CatequeseModal({ item, onClose }: { item: ModalItem; onClose: () => void }) {
   const titleId = useId();
@@ -59,7 +55,7 @@ function CatequeseModal({ item, onClose }: { item: ModalItem; onClose: () => voi
           <div className="flex min-w-0 items-start gap-3">
             {isPath ? null : (
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-burgundy text-gold-soft ring-1 ring-gold/30">
-                <NavIcon name={item.data.icon} className="h-6 w-6" />
+                <NavIcon name={item.data.icon as NavIconName} className="h-6 w-6" />
               </span>
             )}
             <div>
@@ -80,8 +76,8 @@ function CatequeseModal({ item, onClose }: { item: ModalItem; onClose: () => voi
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-5">
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-3 text-base leading-7 text-ink first:mt-0">
+          {paragraphs.map((paragraph, idx) => (
+            <p key={idx} className="mt-3 text-base leading-7 text-ink first:mt-0">
               {paragraph}
             </p>
           ))}
@@ -91,7 +87,7 @@ function CatequeseModal({ item, onClose }: { item: ModalItem; onClose: () => voi
   );
 }
 
-function PathCard({ path, onOpen }: { path: CatechesisPath; onOpen: () => void }) {
+function PathCard({ path, onOpen }: { path: LiturgicalCardItem; onOpen: () => void }) {
   return (
     <button
       type="button"
@@ -115,7 +111,7 @@ function PathCard({ path, onOpen }: { path: CatechesisPath; onOpen: () => void }
   );
 }
 
-function TopicCard({ topic, onOpen }: { topic: CatechesisTopic; onOpen: () => void }) {
+function TopicCard({ topic, onOpen }: { topic: LiturgicalTopicItem; onOpen: () => void }) {
   return (
     <button
       type="button"
@@ -123,7 +119,7 @@ function TopicCard({ topic, onOpen }: { topic: CatechesisTopic; onOpen: () => vo
       className="group flex h-full flex-col rounded-[1.75rem] bg-white p-6 text-left shadow-card ring-1 ring-burgundy/10 transition hover:-translate-y-0.5"
     >
       <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[linear-gradient(160deg,#6E121C,#9B2430)] text-gold-soft shadow-[inset_0_1px_0_rgba(255,255,255,.22)]">
-        <NavIcon name={topic.icon} className="h-7 w-7" />
+        <NavIcon name={topic.icon as NavIconName} className="h-7 w-7" />
       </span>
       <h3 className="mt-5 font-serif text-2xl leading-tight text-ink">{topic.title}</h3>
       <p className="mt-2 text-sm leading-6 text-stone">{topic.summary}</p>
@@ -132,14 +128,15 @@ function TopicCard({ topic, onOpen }: { topic: CatechesisTopic; onOpen: () => vo
 }
 
 export function Catequese() {
+  const { liturgical } = useSite();
   const [open, setOpen] = useState<ModalItem | null>(null);
 
   return (
     <>
       <PageHero
-        kicker="Formação da fé"
-        title="Catequese"
-        intro="Caminhos para conhecer a fé ortodoxa com clareza, respeito e profundidade."
+        kicker={liturgical.catechesisHero.kicker}
+        title={liturgical.catechesisHero.title}
+        intro={liturgical.catechesisHero.intro}
         crumbs={[{ href: "/catequese", label: "Catequese" }]}
       />
 
@@ -152,7 +149,7 @@ export function Catequese() {
           </p>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CATECHESIS_PATHS.map((path) => (
+          {liturgical.catechesisPaths.map((path) => (
             <PathCard key={path.slug} path={path} onOpen={() => setOpen({ kind: "path", data: path })} />
           ))}
         </div>
@@ -167,7 +164,7 @@ export function Catequese() {
           </p>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {CATECHESIS_TOPICS.map((topic) => (
+          {liturgical.catechesisTopics.map((topic) => (
             <TopicCard key={topic.slug} topic={topic} onOpen={() => setOpen({ kind: "topic", data: topic })} />
           ))}
         </div>

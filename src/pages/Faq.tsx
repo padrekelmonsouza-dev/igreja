@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
 import { Related } from "../components/Related";
-import { FAQ_ITEMS } from "../data/faq";
+import { useSite } from "../contexts/SiteContext";
 
 export function Faq() {
+  const { data } = useSite();
+
   return (
     <>
       <PageHero
@@ -14,8 +16,8 @@ export function Faq() {
       />
       <section className="site-section mx-auto w-full max-w-site px-4">
         <div className="space-y-4">
-          {FAQ_ITEMS.map((item) => (
-            <article key={item.question} className="rounded-3xl border border-burgundy/12 bg-white p-6">
+          {data.faq.map((item) => (
+            <article key={item.id} className="rounded-3xl border border-burgundy/12 bg-white p-6">
               <h2 className="text-2xl">{item.question}</h2>
               <p className="mt-3 text-lg leading-8 text-[#3a342d]">{item.answer}</p>
               {item.href ? (

@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { CommunitiesSection } from "../components/CommunitiesSection";
 import HoverExpand, { type HoverExpandItem } from "../components/ui/hover-expand";
 import { BagIcon, useCart } from "../components/StoreCart";
-import { formatPrice, PRODUCTS, STORE_CATEGORIES, type Product, type ProductCategory } from "../data/store";
+import { useSite } from "../contexts/SiteContext";
+import { formatPrice as formatPriceRaw } from "../data/store";
+import type { StoreProductItem } from "../types/cms";
+
+type Product = StoreProductItem;
+const formatPrice = (price: number | null | undefined) => formatPriceRaw(price ?? undefined);
 
 function useTilt<T extends HTMLElement>(strength = 10) {
   const ref = useRef<T>(null);
@@ -59,8 +64,9 @@ function AddButton({ product, className = "" }: { product: Product; className?: 
 }
 
 function Spotlight({ products, onOpen }: { products: Product[]; onOpen: (product: Product) => void }) {
+  const { general } = useSite();
   const [active, setActive] = useState(0);
-  const product = products[active];
+  const product = products[active] || products[0];
   const items: HoverExpandItem[] = products.map((item) => ({
     id: item.slug,
     title: item.name,
@@ -70,6 +76,8 @@ function Spotlight({ products, onOpen }: { products: Product[]; onOpen: (product
     alt: item.name,
   }));
 
+  if (!product) return null;
+
   return (
     <section className="relative overflow-hidden bg-ivory px-4 py-14 sm:py-20">
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full bg-gold/15 blur-3xl" />
@@ -77,16 +85,12 @@ function Spotlight({ products, onOpen }: { products: Product[]; onOpen: (product
         <div className="max-w-xl">
           <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-burgundy">
             <span className="h-px w-10 bg-gold" aria-hidden="true" />
-            Lojinha da Igreja
+            {general.storeKicker || "Lojinha da Igreja"}
           </p>
           <h1 className="mt-5 font-serif text-5xl leading-[1.02] text-ink sm:text-6xl">
-            Leituras e objetos
-            <span className="block text-burgundy">para a vida de fé</span>
+            {general.storeTitle || "Leituras e objetos para a vida de fé"}
           </h1>
-          <p className="mt-5 text-lg leading-8 text-stone">
-            Os livros do Padre Kelmon e o komboskini, a corda de oração dos monges ortodoxos. Escolha, monte o seu
-            carrinho e finalize o pedido direto pelo WhatsApp com a nossa equipe.
-          </p>
+          <p className="mt-5 text-lg leading-8 text-stone">{general.storeSubtitle}</p>
           <div className="my-6 h-px w-full bg-[linear-gradient(90deg,#D4AF37,rgba(212,175,55,.2),transparent)]" aria-hidden="true" />
           <div aria-live="polite">
             {product.badge ? <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gold-dark">{product.badge}</p> : null}
@@ -141,7 +145,7 @@ function ProductCard({ product, onOpen }: { product: Product; onOpen: () => void
         </button>
         <div className="flex flex-1 flex-col p-5">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
-            {product.category === "livros" ? "Livro · Padre Kelmon" : "Oração"}
+            {product.category === "livros" ? "Livro" : product.category === "oracao" ? "Oração" : product.category}
           </p>
           <h3 className="mt-1 font-serif text-2xl leading-tight text-ink">{product.name}</h3>
           <p className="mt-1 text-sm italic text-stone">{product.subtitle}</p>
@@ -198,8 +202,8 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
           <h2 className="mt-1 pr-10 font-serif text-4xl leading-tight text-ink">{product.name}</h2>
           <p className="mt-1 italic text-stone">{product.subtitle}</p>
           <div className="my-4 h-px bg-[linear-gradient(90deg,#D4AF37,transparent)]" aria-hidden="true" />
-          {product.description.map((paragraph) => (
-            <p key={paragraph.slice(0, 30)} className="mt-3 text-[15px] leading-7 text-[#3a342d] first-of-type:mt-0">
+          {product.description.map((paragraph, idx) => (
+            <p key={idx} className="mt-3 text-[15px] leading-7 text-[#3a342d] first-of-type:mt-0">
               {paragraph}
             </p>
           ))}
@@ -345,14 +349,17 @@ function PrayerRope() {
 }
 
 export function Loja() {
-  const [filter, setFilter] = useState<ProductCategory | "todos">("todos");
+  const { data } = useSite();
+  const products = data.products;
+  const categories = [{ id: "todos", label: "Todos" }, ...data.storeCategories.map((c) => ({ id: c.slug, label: c.label }))];
+  const [filter, setFilter] = useState<string>("todos");
   const [selected, setSelected] = useState<Product | null>(null);
   const { count, setOpen } = useCart();
-  const visible = PRODUCTS.filter((product) => filter === "todos" || product.category === filter);
+  const visible = products.filter((product) => filter === "todos" || product.category === filter);
 
   return (
     <>
-      <Spotlight products={PRODUCTS} onOpen={setSelected} />
+      {products.length ? <Spotlight products={products} onOpen={setSelected} /> : null}
 
       <section className="bg-ivory px-4 py-14 sm:py-16">
         <div className="mx-auto w-full max-w-site">
@@ -365,7 +372,7 @@ export function Loja() {
               <h2 className="mt-3 font-serif text-4xl text-ink sm:text-5xl">Todos os produtos</h2>
             </div>
             <div className="flex gap-2" role="tablist" aria-label="Categorias">
-              {STORE_CATEGORIES.map((category) => (
+              {categories.map((category) => (
                 <button
                   key={category.id}
                   type="button"

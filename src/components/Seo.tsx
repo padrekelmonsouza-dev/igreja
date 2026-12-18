@@ -1,41 +1,38 @@
 import { useEffect } from "react";
+import { useSite } from "../contexts/SiteContext";
 import { canonicalUrl } from "../data/seo";
-import { SITE, absoluteUrl } from "../data/site";
+import { absoluteUrl } from "../data/site";
 
-function upsertMeta(selector: string, attributes: Record<string, string>) {
-  let element = document.head.querySelector(selector) as HTMLMetaElement | HTMLLinkElement | null;
-  if (!element) {
-    const tag = selector.startsWith("link") ? "link" : "meta";
-    element = document.createElement(tag) as HTMLMetaElement | HTMLLinkElement;
-    document.head.appendChild(element);
-  }
-  Object.entries(attributes).forEach(([key, value]) => {
-    element?.setAttribute(key, value);
-  });
-}
-
-export function Seo({
-  title,
-  description,
-  path,
-  type = "website",
-  jsonLd,
-  noindex,
-  image,
-}: {
+type SeoProps = {
   title: string;
   description: string;
   path: string;
-  type?: "website" | "article";
+  type?: "website" | "article" | "profile";
   jsonLd?: object | object[];
   noindex?: boolean;
   image?: string;
-}) {
+};
+
+function upsertMeta(selector: string, attrs: Record<string, string>) {
+  let element = document.head.querySelector(selector);
+  if (!element) {
+    element = document.createElement(selector.startsWith("link") ? "link" : "meta");
+    document.head.appendChild(element);
+  }
+  Object.entries(attrs).forEach(([key, value]) => element?.setAttribute(key, value));
+}
+
+export function Seo({ title, description, path, type = "website", jsonLd, noindex, image }: SeoProps) {
+  const { data } = useSite();
+  const general = data.general;
+
   useEffect(() => {
-    document.title = title;
     const url = canonicalUrl(path);
-    const ogImage = absoluteUrl(image || SITE.ogImage);
-    const verification = import.meta.env.VITE_GSC_VERIFICATION;
+    const ogImage = absoluteUrl(image || general.ogImage);
+    const verification = import.meta.env.VITE_GOOGLE_SITE_VERIFICATION as string | undefined;
+
+    document.title = title;
+    document.documentElement.lang = "pt-BR";
 
     upsertMeta('meta[name="description"]', { name: "description", content: description });
     upsertMeta('meta[name="robots"]', { name: "robots", content: noindex ? "noindex, nofollow" : "index, follow" });
@@ -47,14 +44,14 @@ export function Seo({
     upsertMeta('meta[property="og:description"]', { property: "og:description", content: description });
     upsertMeta('meta[property="og:type"]', { property: "og:type", content: type });
     upsertMeta('meta[property="og:url"]', { property: "og:url", content: url });
-    upsertMeta('meta[property="og:locale"]', { property: "og:locale", content: SITE.locale });
-    upsertMeta('meta[property="og:site_name"]', { property: "og:site_name", content: SITE.name });
+    upsertMeta('meta[property="og:locale"]', { property: "og:locale", content: "pt_BR" });
+    upsertMeta('meta[property="og:site_name"]', { property: "og:site_name", content: general.name });
     upsertMeta('meta[property="og:image"]', { property: "og:image", content: ogImage });
     upsertMeta('meta[property="og:image:secure_url"]', { property: "og:image:secure_url", content: ogImage });
     upsertMeta('meta[property="og:image:type"]', { property: "og:image:type", content: "image/jpeg" });
     upsertMeta('meta[property="og:image:width"]', { property: "og:image:width", content: "1200" });
     upsertMeta('meta[property="og:image:height"]', { property: "og:image:height", content: "791" });
-    upsertMeta('meta[property="og:image:alt"]', { property: "og:image:alt", content: SITE.motto });
+    upsertMeta('meta[property="og:image:alt"]', { property: "og:image:alt", content: general.motto });
     upsertMeta('meta[name="twitter:card"]', { name: "twitter:card", content: "summary_large_image" });
     upsertMeta('meta[name="twitter:title"]', { name: "twitter:title", content: title });
     upsertMeta('meta[name="twitter:description"]', { name: "twitter:description", content: description });
@@ -74,7 +71,7 @@ export function Seo({
       document.head.appendChild(script);
     }
     script.textContent = payload;
-  }, [title, description, path, type, jsonLd, noindex, image]);
+  }, [title, description, path, type, jsonLd, noindex, image, general.name, general.motto, general.ogImage]);
 
   return null;
 }

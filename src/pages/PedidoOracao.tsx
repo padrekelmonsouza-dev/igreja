@@ -1,35 +1,31 @@
 import { FormEvent, useState } from "react";
 import { PageHero } from "../components/Article";
-
-type PrayerRequest = {
-  name: string;
-  city: string;
-  request: string;
-  publicId: boolean;
-  createdAt: string;
-};
+import { apiFetch } from "../lib/api";
 
 export function PedidoOracao() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const payload: PrayerRequest = {
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const payload = {
       name: String(data.get("name") || "").replace(/[<>]/g, "").trim().slice(0, 120),
       city: String(data.get("city") || "").replace(/[<>]/g, "").trim().slice(0, 80),
       request: String(data.get("request") || "").replace(/[<>]/g, "").trim().slice(0, 2000),
       publicId: data.get("publicId") === "on",
-      createdAt: new Date().toISOString(),
     };
+    setStatus("sending");
     try {
-      const current = JSON.parse(localStorage.getItem("pedidos-oracao") || "[]") as PrayerRequest[];
-      localStorage.setItem("pedidos-oracao", JSON.stringify([payload, ...current]));
+      await apiFetch("/api/public/prayer-requests", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      setStatus("sent");
+      form.reset();
     } catch {
-      // Continua mesmo se o armazenamento local estiver indisponível.
+      setStatus("error");
     }
-    setSent(true);
-    event.currentTarget.reset();
   }
 
   return (
@@ -41,9 +37,14 @@ export function PedidoOracao() {
         crumbs={[{ href: "/pedido-de-oracao", label: "Pedido de Oração" }]}
       />
       <section className="site-section mx-auto max-w-2xl px-4">
-        {sent ? (
+        {status === "sent" ? (
           <div className="mb-8 rounded-3xl border border-burgundy/20 bg-parchment p-5" role="status">
             Seu pedido foi registrado para moderação. A Igreja rezará por esta intenção.
+          </div>
+        ) : null}
+        {status === "error" ? (
+          <div className="mb-8 rounded-3xl border border-red-300 bg-red-50 p-5 text-red-900" role="alert">
+            Não foi possível registrar o pedido agora. Tente novamente em instantes.
           </div>
         ) : null}
         <form onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-burgundy/12 bg-white p-6 sm:p-8">
@@ -64,8 +65,8 @@ export function PedidoOracao() {
             <span>Desejo identificação pública</span>
           </label>
           <p className="text-sm text-muted">Os pedidos passam por moderação antes de qualquer publicação.</p>
-          <button className="btn btn-burgundy" type="submit">
-            Enviar para moderação
+          <button className="btn btn-burgundy" type="submit" disabled={status === "sending"}>
+            {status === "sending" ? "Enviando…" : "Enviar para moderação"}
           </button>
         </form>
       </section>

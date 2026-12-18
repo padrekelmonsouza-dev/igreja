@@ -1,18 +1,34 @@
 import { FormEvent, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
-import { PARISHES } from "../data/clergy";
+import { useSite } from "../contexts/SiteContext";
 
 export function Paroquias() {
+  const { data } = useSite();
   const [query, setQuery] = useState("");
+
+  const parishes = useMemo(
+    () =>
+      data.communities.map((c) => ({
+        slug: c.slug,
+        estado: c.state,
+        cidade: c.city,
+        comunidade: c.name,
+        sacerdote: c.clergy || "Clero local",
+        endereco: c.address || "Endereço litúrgico a confirmar com o pároco",
+        contato: c.phone || "Ver comunidade",
+        href: `/comunidades/${c.slug}`,
+      })),
+    [data.communities],
+  );
 
   const results = useMemo(() => {
     const term = query.trim().toLowerCase();
-    if (!term) return PARISHES;
-    return PARISHES.filter((parish) =>
+    if (!term) return parishes;
+    return parishes.filter((parish) =>
       `${parish.estado} ${parish.cidade} ${parish.comunidade} ${parish.sacerdote}`.toLowerCase().includes(term),
     );
-  }, [query]);
+  }, [query, parishes]);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -55,7 +71,7 @@ export function Paroquias() {
           ) : (
             results.map((parish) => (
               <Link
-                key={parish.comunidade}
+                key={parish.slug}
                 to={parish.href}
                 className="grid gap-1 border-t border-[rgba(90,13,24,.08)] px-5 py-4 hover:bg-parchment/50 md:grid-cols-4"
               >
@@ -70,7 +86,7 @@ export function Paroquias() {
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {results.map((parish) => (
-            <article key={`${parish.comunidade}-card`} className="rounded-3xl border border-[rgba(90,13,24,.12)] bg-white p-6">
+            <article key={`${parish.slug}-card`} className="rounded-3xl border border-[rgba(90,13,24,.12)] bg-white p-6">
               <p className="text-sm font-bold text-burgundy">
                 {parish.cidade} · {parish.estado}
               </p>
@@ -85,9 +101,8 @@ export function Paroquias() {
         <div className="mt-10 rounded-3xl bg-parchment p-8">
           <h2 className="text-2xl">Mapa de comunidades</h2>
           <p className="mt-3 max-w-3xl text-muted">
-            Os endereços oficiais completos, horários da Divina Liturgia, fotos e mapa interativo serão ampliados
-            conforme cada comunidade confirmar seus dados. O Mosteiro de São Basílio já publica endereço e telefone
-            oficiais.
+            Os endereços oficiais completos, horários da Divina Liturgia, fotos e mapa interativo são atualizados
+            diretamente pelo painel administrativo conforme cada comunidade confirma seus dados.
           </p>
         </div>
       </section>

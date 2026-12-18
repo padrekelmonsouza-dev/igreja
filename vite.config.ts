@@ -2,18 +2,25 @@ import { copyFileSync, existsSync, readdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { localApiPlugin } from "./server/vite-local-api";
 
-const HTACCESS = `# Igreja Ortodoxa Grega no Brasil — Hostinger / Apache
+const HTACCESS = `# Associação Theotokos — Hostinger / Apache (SPA + PHP 8 API)
 
+Options -Indexes
 DirectorySlash Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
+  # Não reescrever chamadas à API PHP, uploads nem proxies PHP
+  RewriteRule ^api(/.*)?$ - [L]
+  RewriteRule ^uploads(/.*)?$ - [L]
   RewriteRule ^index\\.html$ - [L]
   RewriteRule ^vatican-article\\.php$ - [L]
+
   RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.html [L]
 </IfModule>
 
@@ -50,7 +57,11 @@ function isVaticanArticleUrl(href: string) {
 }
 
 function vaticanArticleDevProxy() {
-  async function handle(req: { url?: string }, res: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body: string) => void }, next: () => void) {
+  async function handle(
+    req: { url?: string },
+    res: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body: string) => void },
+    next: () => void,
+  ) {
     const raw = req.url || "";
     if (!raw.startsWith("/vatican-article.php")) {
       next();
@@ -65,7 +76,7 @@ function vaticanArticleDevProxy() {
     }
     try {
       const response = await fetch(href, {
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; IgrejaOrtodoxaGrega/1.0)" },
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; AssociacaoTheotokos/1.0)" },
       });
       const html = response.ok ? await response.text() : "";
       res.end(JSON.stringify({ html }));
@@ -97,6 +108,7 @@ function hostingerSpaFallback() {
         copyFileSync(index, resolve(dist, "404.html"));
       }
       const assets = resolve(dist, "assets");
+      if (!existsSync(assets)) return;
       const main = readdirSync(assets).find((file) => /^index-.*\.js$/.test(file));
       if (!main) return;
       const stub = `import "/assets/${main}";\n`;
@@ -109,8 +121,18 @@ function hostingerSpaFallback() {
 }
 
 export default defineConfig({
-  plugins: [react(), vaticanArticleDevProxy(), hostingerSpaFallback()],
+  plugins: [react(), localApiPlugin(), vaticanArticleDevProxy(), hostingerSpaFallback()],
+  resolve: {
+    alias: {
+      "@": resolve(process.cwd(), "src"),
+    },
+  },
   server: {
+    host: "::",
+    port: 5173,
+    watch: {
+      ignored: ["**/.local-data/**", "**/dist/**"],
+    },
     proxy: {
       "/proxy/ecclesia": {
         target: "https://news.ecclesia.org.br",

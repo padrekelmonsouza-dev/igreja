@@ -1,13 +1,76 @@
-import { FormEvent } from "react";
+import { FormEvent, useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { PageHero } from "../components/Article";
-import { searchSite } from "../data/search";
+import { useSite } from "../contexts/SiteContext";
+
+function norm(v: string) {
+  return v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
 
 export function Pesquisa() {
+  const { data } = useSite();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const q = params.get("q") || "";
-  const results = q ? searchSite(q) : [];
+
+  const results = useMemo(() => {
+    const terms = norm(q).split(/\s+/).filter((t) => t.length > 1);
+    if (!terms.length) return [];
+
+    const index: { href: string; title: string; haystack: string }[] = [
+      ...data.pages.map((p) => ({
+        href: p.path,
+        title: p.title,
+        haystack: norm([p.title, p.kicker, p.intro, ...p.sections.flatMap((s) => [s.title, ...s.body])].join(" ")),
+      })),
+      ...data.clergy.map((c) => ({
+        href: `/igreja/hierarquia/${c.slug}`,
+        title: c.name,
+        haystack: norm([c.name, c.role, c.summary, ...c.facts.map((f) => f.value)].join(" ")),
+      })),
+      ...data.communities.map((c) => ({
+        href: `/comunidades/${c.slug}`,
+        title: c.name,
+        haystack: norm(`${c.name} ${c.city} ${c.state} ${c.clergy} ${c.address} ${c.summary}`),
+      })),
+      ...data.products.map((p) => ({
+        href: "/loja",
+        title: `Loja: ${p.name}`,
+        haystack: norm(`${p.name} ${p.subtitle} ${p.summary}`),
+      })),
+      ...data.faq.map((f) => ({
+        href: f.href || "/perguntas-frequentes",
+        title: f.question,
+        haystack: norm(`${f.question} ${f.answer}`),
+      })),
+      ...data.glossary.map((g) => ({
+        href: g.href || "/glossario",
+        title: `Glossário: ${g.term}`,
+        haystack: norm(`${g.term} ${g.definition}`),
+      })),
+      ...data.menus.map((m) => ({
+        href: m.href,
+        title: m.label,
+        haystack: norm(m.label),
+      })),
+    ];
+
+    const seen = new Set<string>();
+    return index
+      .map((item) => ({
+        ...item,
+        score: terms.reduce((s, t) => s + (item.haystack.includes(t) ? (norm(item.title).includes(t) ? 3 : 1) : 0), 0),
+      }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .filter((item) => {
+        const key = `${item.href}::${item.title}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 30);
+  }, [q, data]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,7 +128,7 @@ export function Pesquisa() {
           ) : (
             results.map((item) => (
               <Link
-                key={item.href}
+                key={`${item.href}-${item.title}`}
                 to={item.href}
                 className="block rounded-2xl border border-burgundy/12 bg-white px-5 py-4 hover:shadow-card"
               >

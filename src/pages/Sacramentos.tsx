@@ -2,13 +2,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { PageHero } from "../components/Article";
 import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
 import { NavIcon } from "../components/NavIcon";
+import { useSite } from "../contexts/SiteContext";
 import {
   BATISMO_THEMES,
   CONFISSAO_THEMES,
   CRISMA_THEMES,
   EUCARISTIA_THEMES,
   UNCAO_THEMES,
-  FEATURED_SACRAMENTS,
   MATRIMONIO_THEMES,
   ORDEM_RANKS,
   type FeaturedSacrament,
@@ -17,18 +17,6 @@ import {
 } from "../data/sacraments";
 
 type ModalItem = { kind: "topic"; data: SacramentTopic };
-
-function featuredBySlug(slug: string) {
-  return FEATURED_SACRAMENTS.find((item) => item.slug === slug) || FEATURED_SACRAMENTS[0];
-}
-
-const FEATURED_ORDEM = featuredBySlug("ordem");
-const FEATURED_EUCARISTIA = featuredBySlug("eucaristia");
-const FEATURED_MATRIMONIO = featuredBySlug("matrimonio");
-const FEATURED_BATISMO = featuredBySlug("batismo");
-const FEATURED_CRISMA = featuredBySlug("crisma");
-const FEATURED_CONFISSAO = featuredBySlug("confissao");
-const FEATURED_UNCAO = featuredBySlug("uncao");
 
 function SacramentosModal({ item, onClose }: { item: ModalItem; onClose: () => void }) {
   const titleId = useId();
@@ -296,14 +284,25 @@ function EditorialSection({
 }
 
 export function Sacramentos() {
+  const { liturgical } = useSite();
   const [open, setOpen] = useState<ModalItem | null>(null);
+  const featuredBySlug = (slug: string): FeaturedSacrament =>
+    (liturgical.featuredSacraments.find((item) => item.slug === slug) || liturgical.featuredSacraments[0]) as FeaturedSacrament;
+
+  const FEATURED_ORDEM = featuredBySlug("ordem");
+  const FEATURED_EUCARISTIA = featuredBySlug("eucaristia");
+  const FEATURED_MATRIMONIO = featuredBySlug("matrimonio");
+  const FEATURED_BATISMO = featuredBySlug("batismo");
+  const FEATURED_CRISMA = featuredBySlug("crisma");
+  const FEATURED_CONFISSAO = featuredBySlug("confissao");
+  const FEATURED_UNCAO = featuredBySlug("uncao");
 
   return (
     <>
       <PageHero
-        kicker="Igreja"
-        title="Sacramentos"
-        intro="Os Santos Mistérios da Igreja Ortodoxa: a graça de Cristo tornada visível."
+        kicker={liturgical.sacramentsHero.kicker}
+        title={liturgical.sacramentsHero.title}
+        intro={liturgical.sacramentsHero.intro}
         crumbs={[{ href: "/sacramentos", label: "Sacramentos" }]}
       />
 

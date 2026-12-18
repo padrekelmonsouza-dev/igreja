@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
-import { ARTICLES, iconForPath } from "../data/content";
 import { NavLabel } from "../components/NavIcon";
+import { useSite } from "../contexts/SiteContext";
+import { iconForPath } from "../data/content";
 
 const GROUPS = [
   {
@@ -23,6 +24,10 @@ const GROUPS = [
 ];
 
 export function Enciclopedia() {
+  const { data } = useSite();
+  const knownPaths = new Set(GROUPS.flatMap((g) => g.paths));
+  const customPages = data.pages.filter((p) => !knownPaths.has(p.path));
+
   return (
     <>
       <PageHero
@@ -37,7 +42,7 @@ export function Enciclopedia() {
             <h2 className="text-xl">
               <NavLabel icon="question" label="Perguntas frequentes" variant="badge" />
             </h2>
-            <p className="mt-2 text-stone">O que o Google mais pergunta sobre a Ortodoxia, respondido com clareza.</p>
+            <p className="mt-2 text-stone">O que mais se pergunta sobre a Ortodoxia, respondido com clareza.</p>
           </Link>
           <Link to="/glossario" className="rounded-2xl border border-burgundy/10 bg-white p-5 hover:shadow-card">
             <h2 className="text-xl">
@@ -57,7 +62,7 @@ export function Enciclopedia() {
             <h2 className="font-serif text-3xl">{group.title}</h2>
             <div className="mt-5 grid gap-3 md:grid-cols-2">
               {group.paths.map((path) => {
-                const page = ARTICLES.find((item) => item.path === path);
+                const page = data.pages.find((item) => item.path === path);
                 const extras: Record<string, string> = {
                   "/igreja/hierarquia": "Bispos e sacerdotes da Igreja no Brasil.",
                   "/clero": "Bispos e sacerdotes da Igreja no Brasil.",
@@ -88,6 +93,22 @@ export function Enciclopedia() {
             </div>
           </section>
         ))}
+
+        {customPages.length > 0 ? (
+          <section className="mb-12">
+            <h2 className="font-serif text-3xl">Mais artigos e páginas</h2>
+            <div className="mt-5 grid gap-3 md:grid-cols-2">
+              {customPages.map((page) => (
+                <Link key={page.path} to={page.path} className="rounded-2xl border border-burgundy/10 bg-white p-5 hover:shadow-card">
+                  <h3 className="text-xl">
+                    <NavLabel icon={iconForPath(page.path)} label={page.title} variant="badge" />
+                  </h3>
+                  <p className="mt-2 text-sm text-stone">{page.intro}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </section>
     </>
   );

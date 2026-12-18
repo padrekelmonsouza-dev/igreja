@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useSite } from "../contexts/SiteContext";
 
 type FeaturedPersonProps = {
   kicker: string;
@@ -31,66 +32,94 @@ export function FeaturedPerson({
   profileHref,
   profileLabel,
 }: FeaturedPersonProps) {
+  const hasImage = Boolean(image && image.trim());
+  const hasQuote = Boolean((quoteLead && quoteLead.trim()) || (quote && quote.trim()));
+  const hasCta = Boolean(profileLabel && profileLabel.trim() && profileHref && profileHref.trim());
+  const isExternal = hasCta && /^https?:\/\//i.test(profileHref);
+
   return (
     <section className="site-section bg-ivory px-4">
-      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-8 lg:grid-cols-[350px_minmax(0,1fr)] lg:gap-14">
-        <div className="relative order-2 h-[493px] overflow-hidden rounded-[1.75rem] bg-[radial-gradient(circle_at_50%_30%,#9B2430_0%,#6E121C_55%,#3d0a10_100%)] shadow-card ring-1 ring-gold/40 md:order-none lg:h-[560px]">
-          {cutout ? (
-            <>
-              <div
-                aria-hidden="true"
-                className="absolute left-1/2 top-[14%] h-56 w-56 -translate-x-1/2 rounded-full bg-gold/25 blur-3xl"
-              />
+      <div
+        className={`mx-auto grid w-full max-w-[1280px] items-center gap-8 ${
+          hasImage ? "lg:grid-cols-[350px_minmax(0,1fr)] lg:gap-14" : "max-w-3xl"
+        }`}
+      >
+        {hasImage ? (
+          <div className="relative order-2 h-[493px] overflow-hidden rounded-[1.75rem] bg-[radial-gradient(circle_at_50%_30%,#9B2430_0%,#6E121C_55%,#3d0a10_100%)] shadow-card ring-1 ring-gold/40 md:order-none lg:h-[560px]">
+            {cutout ? (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="absolute left-1/2 top-[14%] h-56 w-56 -translate-x-1/2 rounded-full bg-gold/25 blur-3xl"
+                />
+                <img
+                  src={image}
+                  alt={imageAlt || name}
+                  className="absolute bottom-0 left-1/2 h-[94%] w-auto max-w-none -translate-x-1/2 object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,.45)]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </>
+            ) : (
               <img
                 src={image}
-                alt={imageAlt}
-                className="absolute bottom-0 left-1/2 h-[94%] w-auto max-w-none -translate-x-1/2 object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,.45)]"
+                alt={imageAlt || name}
+                className="h-full w-full object-cover"
+                style={{ objectPosition: imagePosition || "center" }}
                 loading="lazy"
                 decoding="async"
               />
-            </>
-          ) : (
-            <img
-              src={image}
-              alt={imageAlt}
-              className="h-full w-full object-cover"
-              style={{ objectPosition: imagePosition || "center" }}
-              loading="lazy"
-              decoding="async"
-            />
-          )}
-        </div>
+            )}
+          </div>
+        ) : null}
 
         <div className="order-1 flex min-w-0 max-w-xl flex-col md:order-none">
-          <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-burgundy">
-            <span className="h-px w-10 bg-gold" aria-hidden="true" />
-            {kicker}
-          </p>
+          {kicker ? (
+            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-burgundy">
+              <span className="h-px w-10 bg-gold" aria-hidden="true" />
+              {kicker}
+            </p>
+          ) : null}
           <h2 className="mt-5 font-serif text-5xl leading-[1.02] text-ink sm:text-6xl">
             {name}
-            <span className="block text-burgundy">{accent}</span>
+            {accent ? <span className="block text-burgundy">{accent}</span> : null}
           </h2>
-          <p className="mt-5 max-w-xl font-serif text-lg leading-7 text-stone">{lead}</p>
+          {lead ? <p className="mt-5 max-w-xl font-serif text-lg leading-7 text-stone">{lead}</p> : null}
           <div
             className="my-5 h-px w-full bg-[linear-gradient(90deg,#D4AF37,rgba(212,175,55,.2),transparent)]"
             aria-hidden="true"
           />
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)} className="mt-3 text-[15px] leading-7 text-stone first-of-type:mt-0">
+          {paragraphs.filter(Boolean).map((paragraph, idx) => (
+            <p key={idx} className="mt-3 text-[15px] leading-7 text-stone first-of-type:mt-0">
               {paragraph}
             </p>
           ))}
-          <p className="mt-5 flex items-start gap-3 font-serif text-[15px] italic leading-6 text-stone">
-            <span className="mt-0.5 text-xl not-italic leading-none text-gold" aria-hidden="true">
-              ✦
-            </span>
-            <span>
-              {quoteLead} <strong className="not-italic text-burgundy">{quote}</strong>
-            </span>
-          </p>
-          <Link to={profileHref} className="btn btn-burgundy mt-6 self-start text-white no-underline">
-            {profileLabel}
-          </Link>
+          {hasQuote ? (
+            <p className="mt-5 flex items-start gap-3 font-serif text-[15px] italic leading-6 text-stone">
+              <span className="mt-0.5 text-xl not-italic leading-none text-gold" aria-hidden="true">
+                ✦
+              </span>
+              <span>
+                {quoteLead} <strong className="not-italic text-burgundy">{quote}</strong>
+              </span>
+            </p>
+          ) : null}
+          {hasCta ? (
+            isExternal ? (
+              <a
+                href={profileHref}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-burgundy mt-6 self-start text-white no-underline"
+              >
+                {profileLabel}
+              </a>
+            ) : (
+              <Link to={profileHref} className="btn btn-burgundy mt-6 self-start text-white no-underline">
+                {profileLabel}
+              </Link>
+            )
+          ) : null}
         </div>
       </div>
     </section>
@@ -98,46 +127,11 @@ export function FeaturedPerson({
 }
 
 export function FounderSection() {
-  return (
-    <FeaturedPerson
-      kicker="Fundador"
-      name="Padre Kelmon Luís"
-      accent="fundador da Ordem"
-      image="/media/padre-kelmon-fundador.png"
-      imageAlt="Padre Kelmon Luís, fundador da Ordem de São José"
-      cutout
-      lead="A Ordem de São José foi fundada pelo Padre Kelmon Luís, presbítero da Eparquia de São Paulo."
-      paragraphs={[
-        "Inspirado em São José, guarda do Menino Jesus e da Santíssima Theotokos, o Padre Kelmon reuniu leigos e fiéis dispostos a servir com silêncio, trabalho e fidelidade: proteger a Igreja, a família e os mais frágeis.",
-        "Sua caminhada de fé, formação e missão está contada na página de perfil, com a galeria «Minha história em fotos».",
-      ]}
-      quoteLead="São José, homem justo,"
-      quote="rogai por nós."
-      profileHref="/igreja/hierarquia/padre-kelmon-luis"
-      profileLabel="Conhecer o Padre Kelmon"
-    />
-  );
+  const { home } = useSite();
+  return <FeaturedPerson {...home.founderSection} />;
 }
 
 export function AbbotSection() {
-  // return null;
-  return (
-    <FeaturedPerson
-      kicker="Fundador"
-      name="Padre Kelmon Luís"
-      accent="fundador da Associação Theotokos"
-      image="/media/padre-kelmon-fundador.png"
-      imageAlt="Padre Kelmon Luís, fundador da Associação Theotokos"
-      cutout
-      lead="A Associação Theotokos foi fundada pelo Padre Kelmon Luís, presbítero Ortodoxo."
-      paragraphs={[
-        "Inspirado em São José, guarda do Menino Jesus e da Santíssima Theotokos, o Padre Kelmon reuniu leigos e fiéis dispostos a servir com silêncio, trabalho e fidelidade: proteger a Igreja, a família e os mais frágeis.",
-        "Sua caminhada de fé, formação e missão está contada na página de perfil, com a galeria «Minha história em fotos».",
-      ]}
-      quoteLead="Santa Mãe de Deus,"
-      quote="rogai por nós."
-      profileHref="/igreja/hierarquia/padre-kelmon-luis"
-      profileLabel="Conhecer o Padre Kelmon"
-    />
-  );
+  const { home } = useSite();
+  return <FeaturedPerson {...home.abbotSection} />;
 }

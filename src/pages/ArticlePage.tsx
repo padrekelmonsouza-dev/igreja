@@ -1,10 +1,11 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { ArticleBody, PageHero } from "../components/Article";
-import { AbbotSection, FounderSection } from "../components/FounderSection";
+import { FeaturedPerson } from "../components/FounderSection";
 import { QuemSomosIntro } from "../components/QuemSomosIntro";
 import { Related } from "../components/Related";
-import { getArticle } from "../data/content";
+import { useSite } from "../contexts/SiteContext";
 import type { Crumb } from "../data/seo";
+import { NotFound } from "./NotFound";
 
 const IGREJA_PAGES = new Set(["/mosteiro", "/pastorais", "/ordem-de-sao-jose", "/paroquias"]);
 
@@ -19,19 +20,27 @@ function crumbsFor(path: string, title: string): Crumb[] {
 
 export function ArticlePage() {
   const { pathname } = useLocation();
-  const page = getArticle(pathname);
+  const { getPage, featuredBlocksFor } = useSite();
+  const page = getPage(pathname);
 
   if (!page) {
-    return <Navigate to="/" replace />;
+    return <NotFound />;
   }
+
+  const topBlocks = featuredBlocksFor(page.path, "top");
+  const bottomBlocks = featuredBlocksFor(page.path, "bottom");
 
   return (
     <>
       <PageHero kicker={page.kicker} title={page.title} intro={page.intro} crumbs={crumbsFor(page.path, page.title)} />
-      {page.path === "/ordem-de-sao-jose" ? <FounderSection /> : null}
-      {page.path === "/mosteiro" ? <AbbotSection /> : null}
+      {topBlocks.map((block, idx) => (
+        <FeaturedPerson key={block.id || `top-${idx}`} {...block} />
+      ))}
       {page.path === "/quem-somos" ? <QuemSomosIntro /> : null}
       <ArticleBody page={page} />
+      {bottomBlocks.map((block, idx) => (
+        <FeaturedPerson key={block.id || `bottom-${idx}`} {...block} />
+      ))}
       <Related paths={page.related} />
     </>
   );

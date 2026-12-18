@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
 import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
 import { OfficialNotice } from "../components/ShareBar";
-import { clergyByCategory, type ClergyCategory, type ClergyProfile } from "../data/clergy";
+import { useSite } from "../contexts/SiteContext";
+import type { ClergyCategory, ClergyMember } from "../types/cms";
 
 const SECTIONS: {
   category: ClergyCategory;
@@ -23,7 +24,7 @@ const SECTIONS: {
   },
   {
     category: "presbitero",
-    extra: ["sacerdote-casado"],
+    extra: ["sacerdote-casado", "sacerdote-monge", "monastico"],
     id: "padres",
     kicker: "Padres",
     title: "Padres a serviço da Igreja.",
@@ -40,15 +41,11 @@ const SECTIONS: {
   },
 ];
 
-function peopleFor(section: (typeof SECTIONS)[number]) {
-  return [section.category, ...(section.extra ?? [])].flatMap((category) => clergyByCategory(category));
-}
-
-function displayName(person: ClergyProfile) {
+function displayName(person: ClergyMember) {
   return person.name.replace(" de Noronha e Valdigem", "");
 }
 
-function PortraitCard({ person, compact }: { person: ClergyProfile; compact?: boolean }) {
+function PortraitCard({ person, compact }: { person: ClergyMember; compact?: boolean }) {
   return (
     <Link
       to={`/igreja/hierarquia/${person.slug}`}
@@ -90,12 +87,16 @@ function PortraitCard({ person, compact }: { person: ClergyProfile; compact?: bo
 }
 
 export function Hierarquia() {
+  const { clergyByCategory, general } = useSite();
+  const peopleFor = (section: (typeof SECTIONS)[number]) =>
+    [section.category, ...(section.extra ?? [])].flatMap((category) => clergyByCategory(category));
+
   return (
     <>
       <PageHero
         kicker="Serviço à Igreja"
         title="Clero"
-        intro="Arcebispos, padres e seminaristas da Associação Theotokos."
+        intro={`Arcebispos, padres e seminaristas da ${general.name}.`}
         crumbs={[{ href: "/clero", label: "Clero" }]}
       />
 

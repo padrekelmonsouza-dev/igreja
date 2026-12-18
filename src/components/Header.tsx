@@ -1,17 +1,20 @@
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import {
-  FIND_CHURCH_LINK,
-  MAIN_NAV,
-  START_HERE_LINK,
-  SUPPORT_LINK,
-} from "../data/navigation";
-import { SITE } from "../data/site";
+import { useSite } from "../contexts/SiteContext";
 import { MenuIcon } from "./MenuIcon";
 import { useSearchModal } from "./SearchModal";
 import { BagIcon, useCart } from "./StoreCart";
 
+function isExternal(href: string) {
+  return /^https?:\/\//i.test(href);
+}
+
 export function Header() {
+  const { data, menusByLocation } = useSite();
+  const general = data.general;
+  const mainNav = menusByLocation("header");
+  const mobileCtas = menusByLocation("mobile_cta");
+
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -22,7 +25,7 @@ export function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const searchTimer = useRef<number | undefined>(undefined);
   const [barHeight, setBarHeight] = useState(0);
 
   useEffect(() => {
@@ -92,7 +95,7 @@ export function Header() {
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [searchOpen]);
+  }, [searchOpen, mainNav.length]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -138,16 +141,15 @@ export function Header() {
           }`}
         >
           <div className="mx-auto grid w-full max-w-[1280px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-2.5 xl:flex xl:gap-4">
-            <Link to="/" aria-label={SITE.name} className="shrink-0" onClick={() => setOpen(false)}>
+            <Link to="/" aria-label={general.name} className="shrink-0" onClick={() => setOpen(false)}>
               <img
-                src={SITE.logo}
+                src={general.logo}
                 alt=""
                 width={268}
                 height={70}
                 className="h-[2.85rem] w-auto max-w-[min(100%,14.95rem)] object-contain object-left sm:h-[3.5rem] sm:max-w-[18.2rem]"
               />
             </Link>
-
 
             <div className="flex items-center gap-2 justify-self-end xl:hidden">
               <StoreButton count={cartCount} compact />
@@ -226,18 +228,29 @@ export function Header() {
           </div>
 
           <nav className="hidden border-t border-burgundy/10 xl:block" aria-label="Principal">
-            <ul className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-2 px-4">
-              {MAIN_NAV.map((item) => (
+            <ul className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-2 px-4">
+              {mainNav.map((item) => (
                 <li key={item.id}>
-                  <NavLink
-                    to={item.href}
-                    end={item.href === "/" || item.href === "/igreja"}
-                    className={({ isActive }) =>
-                      `${desktopLinkClass} ${isActive ? "text-burgundy after:scale-x-100" : "text-ink"}`
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
+                  {isExternal(item.href) || item.openInNewTab ? (
+                    <a
+                      href={item.href}
+                      target={item.openInNewTab ? "_blank" : undefined}
+                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                      className={`${desktopLinkClass} text-ink`}
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <NavLink
+                      to={item.href}
+                      end={item.href === "/" || item.href === "/igreja"}
+                      className={({ isActive }) =>
+                        `${desktopLinkClass} ${isActive ? "text-burgundy after:scale-x-100" : "text-ink"}`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  )}
                 </li>
               ))}
             </ul>
@@ -251,25 +264,53 @@ export function Header() {
             style={{ top: barHeight, paddingBottom: "env(safe-area-inset-bottom)" }}
           >
             <nav className="mx-auto max-w-3xl space-y-2 px-4 py-6" aria-label="Menu móvel">
-              {MAIN_NAV.map((item) => (
+              {mainNav.map((item) => (
                 <div key={item.id} className="rounded-2xl bg-ivory ring-1 ring-burgundy/10">
-                  <Link to={item.href} className="flex items-center gap-3 px-4 py-4 text-lg" onClick={() => setOpen(false)}>
-                    <MenuIcon name={item.icon} className="h-5 w-5 text-burgundy" />
-                    {item.label}
-                  </Link>
+                  {isExternal(item.href) || item.openInNewTab ? (
+                    <a
+                      href={item.href}
+                      target={item.openInNewTab ? "_blank" : undefined}
+                      rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                      className="flex items-center gap-3 px-4 py-4 text-lg"
+                      onClick={() => setOpen(false)}
+                    >
+                      <MenuIcon name={item.icon} className="h-5 w-5 text-burgundy" />
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link
+                      to={item.href}
+                      className="flex items-center gap-3 px-4 py-4 text-lg"
+                      onClick={() => setOpen(false)}
+                    >
+                      <MenuIcon name={item.icon} className="h-5 w-5 text-burgundy" />
+                      {item.label}
+                    </Link>
+                  )}
                 </div>
               ))}
-              <Link to={START_HERE_LINK.href} className="flex items-center gap-3 rounded-2xl bg-ivory px-4 py-4 ring-1 ring-burgundy/10" onClick={() => setOpen(false)}>
-                <MenuIcon name="door" className="h-5 w-5 text-burgundy" />
-                {START_HERE_LINK.label}
-              </Link>
-              <Link to={SUPPORT_LINK.href} className="flex items-center gap-3 rounded-2xl bg-ivory px-4 py-4 ring-1 ring-burgundy/10" onClick={() => setOpen(false)}>
-                <MenuIcon name="heart" className="h-5 w-5 text-burgundy" />
-                {SUPPORT_LINK.label}
-              </Link>
-              <Link to={FIND_CHURCH_LINK.href} className="btn btn-gold mt-4 w-full" onClick={() => setOpen(false)}>
-                {FIND_CHURCH_LINK.label}
-              </Link>
+              {mobileCtas.map((cta, idx) =>
+                idx === mobileCtas.length - 1 ? (
+                  <Link
+                    key={cta.id}
+                    to={cta.href}
+                    className="btn btn-gold mt-4 w-full"
+                    onClick={() => setOpen(false)}
+                  >
+                    {cta.label}
+                  </Link>
+                ) : (
+                  <Link
+                    key={cta.id}
+                    to={cta.href}
+                    className="flex items-center gap-3 rounded-2xl bg-ivory px-4 py-4 ring-1 ring-burgundy/10"
+                    onClick={() => setOpen(false)}
+                  >
+                    <MenuIcon name={cta.icon} className="h-5 w-5 text-burgundy" />
+                    {cta.label}
+                  </Link>
+                ),
+              )}
             </nav>
           </div>
         ) : null}

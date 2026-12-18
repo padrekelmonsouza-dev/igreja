@@ -1,11 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LITURGICAL_FASTS, LITURGICAL_NOTE, MAJOR_FEASTS } from "../data/calendar";
-import { COMMUNITIES } from "../data/communities";
-import { DONATION_PROJECTS, FORMATION_LINKS } from "../data/collections";
-import { getArticle } from "../data/content";
-import { FAQ_ITEMS, type FaqItem } from "../data/faq";
+import { useSite } from "../contexts/SiteContext";
+import type { EparquiaHomeCard, FaqEntry, HomeShortcut } from "../types/cms";
 import { EcclesiaNews } from "../components/EcclesiaNews";
+import { FeaturedPerson } from "../components/FounderSection";
 import { HierarchyNews } from "../components/HierarchyNews";
 import { CommunitiesSection } from "../components/CommunitiesSection";
 import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
@@ -13,75 +11,7 @@ import { LatestEvents } from "../components/LatestEvents";
 import { VaticanNews } from "../components/VaticanNews";
 import { VideoGallery } from "../components/VideoGallery";
 
-const EPARQUIA_VIDEO = "/videos/igreja-ortodoxa.mp4";
-
-const EPARQUIA_CARDS = [
-  {
-    slug: "dom-leontios",
-    title: "Dom Leontios",
-    image: "/media/card-dom-leontios.jpg",
-    imageClass: "object-cover object-[center_18%]",
-  },
-  {
-    slug: "dom-eugenios-de-atenas",
-    title: "Dom Eugenios de Atenas",
-    image: "/media/card-dom-eugenios.jpg",
-    imageClass: "object-cover object-center",
-  },
-  {
-    slug: "padre-kelmon-luis",
-    title: "Padre Kelmon",
-    image: "/media/padre-kelmon-luis.jpg",
-    imageClass: "object-cover object-[center_20%]",
-  },
-  {
-    slug: "padre-joao-damasceno",
-    title: "Padre João Damasceno",
-    image: "/media/padre-joao-damasceno.jpg",
-    imageClass: "object-cover object-top",
-  },
-] as const;
-
-const HERO_SHORTCUTS = [
-  {
-    href: "/igreja",
-    label: "Conheça a Igreja",
-    description: "Fé apostólica, história e a vida da Associação Theotokos.",
-    icon: "book",
-  },
-  {
-    href: "/comunidades",
-    label: "Encontre uma comunidade",
-    description: "Mosteiro em Nova Iguaçu e comunidades em São Paulo e no Rio de Janeiro.",
-    icon: "church",
-  },
-  {
-    href: "/calendario",
-    label: "Calendário litúrgico",
-    description: "Páscoa, Teofania, jejuns e o ritmo do ano da Igreja.",
-    icon: "calendar",
-  },
-  {
-    href: "/videos",
-    label: "Vídeos e homilias",
-    description: "Homilias, liturgia e catequese, quando o acervo oficial for publicado.",
-    icon: "video",
-  },
-  {
-    href: "/formacao",
-    label: "Formação e biblioteca",
-    description: "Textos e materiais autorizados para estudar a fé ortodoxa.",
-    icon: "library",
-  },
-  {
-    href: "/doacoes",
-    label: "Apoie a Igreja",
-    description: "Sustente a liturgia, as obras e a missão das comunidades.",
-    icon: "heart",
-  },
-] as const;
-
-function HeroShortcutIcon({ name }: { name: (typeof HERO_SHORTCUTS)[number]["icon"] }) {
+function HeroShortcutIcon({ name }: { name: HomeShortcut["icon"] }) {
   const common = {
     viewBox: "0 0 24 24",
     fill: "none",
@@ -141,100 +71,81 @@ function HeroShortcutIcon({ name }: { name: (typeof HERO_SHORTCUTS)[number]["ico
   );
 }
 
-type ShortcutItem = (typeof HERO_SHORTCUTS)[number];
+type ShortcutItem = HomeShortcut;
 type ShortcutBlock = { title: string; text: string };
 
-function shortcutContent(item: ShortcutItem): { kicker: string; paragraphs: string[]; blocks: ShortcutBlock[] } {
-  if (item.href === "/igreja") {
-    const article = getArticle("/quem-somos");
-    return {
-      kicker: "Igreja",
-      paragraphs: [
-        "Arcebispos, mosteiros, paróquias, sacramentos, pastorais e a Ordem de São José — a vida institucional da Associação Theotokos.",
-        ...(article?.sections.slice(0, 3).flatMap((section) => section.body) || []),
-      ],
-      blocks: [
-        { title: "Arcebispos", text: "O primaz do Santo Sínodo e o Arcebispo Metropolita da América do Sul." },
-        { title: "Mosteiros", text: "O Mosteiro de São Basílio, casa de oração em Nova Iguaçu." },
-        { title: "Paróquias", text: "Encontre uma comunidade por estado, cidade ou sacerdote." },
-        { title: "Sacramentos", text: "Os Santos Mistérios da Igreja Ortodoxa." },
-        { title: "Pastorais", text: "Acolhida, família, enfermos e formação." },
-        { title: "Ordem de São José", text: "Serviço laical inspirado em São José." },
-      ],
-    };
-  }
-
-  if (item.href === "/comunidades") {
-    return {
-      kicker: "Comunidades",
-      paragraphs: [
-        "Onde a Igreja reza no Brasil. Horários e datas específicas devem ser confirmados com cada comunidade.",
-      ],
-      blocks: COMMUNITIES.map((community) => ({
-        title: `${community.name} · ${community.city}`,
-        text: [
-          community.summary,
-          community.clergy ? `Celebrante: ${community.clergy}.` : "",
-          community.address || "",
-          community.scheduleNote || "",
-          community.phone ? `Telefone: ${community.phone}.` : community.pendingOfficial?.length
-            ? `Ainda não publicados: ${community.pendingOfficial.join(", ")}.`
-            : "",
-        ]
-          .filter(Boolean)
-          .join(" "),
-      })),
-    };
-  }
-
-  if (item.href === "/calendario") {
-    const article = getArticle("/calendario");
-    return {
-      kicker: "O tempo da Igreja",
-      paragraphs: [LITURGICAL_NOTE, article?.intro || item.description],
-      blocks: [
-        ...MAJOR_FEASTS.map((feast) => ({ title: feast.name, text: feast.description })),
-        ...LITURGICAL_FASTS.map((fast) => ({ title: fast.name, text: fast.description })),
-      ],
-    };
-  }
-
-  if (item.href === "/videos") {
-    const article = getArticle("/videos");
-    return {
-      kicker: article?.kicker || "Ouvir e ver",
-      paragraphs: [
-        article?.intro || item.description,
-        ...(article?.sections.flatMap((section) => section.body) || []),
-        "Homilias, liturgia e catequese, quando o acervo oficial for publicado.",
-      ],
-      blocks: [],
-    };
-  }
-
-  if (item.href === "/formacao") {
-    const formation = getArticle("/formacao");
-    const library = getArticle("/biblioteca");
-    return {
-      kicker: "Estude a fé",
-      paragraphs: [formation?.intro || item.description, library?.intro || ""],
-      blocks: FORMATION_LINKS.slice(0, 6).map((link) => ({ title: link.title, text: link.summary })),
-    };
-  }
-
-  return {
-    kicker: "Apoie a Igreja",
-    paragraphs: [
-      "Espaço institucional para apoio à manutenção, às obras, à evangelização e à formação. Dados bancários e PIX só serão publicados quando oficiais.",
-    ],
-    blocks: DONATION_PROJECTS.map((project) => ({ title: project.title, text: project.text })),
-  };
-}
-
 function ShortcutModal({ item, onClose }: { item: ShortcutItem; onClose: () => void }) {
+  const { data, home, hubs, liturgical, getPage, catalogByKind } = useSite();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const content = shortcutContent(item);
+
+  const content = ((): { kicker: string; paragraphs: string[]; blocks: ShortcutBlock[] } => {
+    if (item.href === "/igreja") {
+      const article = getPage("/quem-somos");
+      return {
+        kicker: hubs.igreja.kicker,
+        paragraphs: [hubs.igreja.intro, ...(article?.sections.slice(0, 3).flatMap((s) => s.body) || [])],
+        blocks: hubs.igreja.items.map((x) => ({ title: x.title, text: x.text })),
+      };
+    }
+    if (item.href === "/comunidades") {
+      return {
+        kicker: "Comunidades",
+        paragraphs: ["Onde a Igreja reza no Brasil. Horários e datas específicas devem ser confirmados com cada comunidade."],
+        blocks: data.communities.map((community) => ({
+          title: `${community.name} · ${community.city}`,
+          text: [
+            community.summary,
+            community.clergy ? `Celebrante: ${community.clergy}.` : "",
+            community.address || "",
+            community.scheduleNote || "",
+            community.phone
+              ? `Telefone: ${community.phone}.`
+              : community.pendingOfficial?.length
+                ? `Ainda não publicados: ${community.pendingOfficial.join(", ")}.`
+                : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+        })),
+      };
+    }
+    if (item.href === "/calendario") {
+      const article = getPage("/calendario");
+      return {
+        kicker: "O tempo da Igreja",
+        paragraphs: [liturgical.calendarNote, article?.intro || item.description],
+        blocks: [
+          ...liturgical.majorFeasts.map((feast) => ({ title: feast.name, text: feast.description })),
+          ...liturgical.liturgicalFasts.map((fast) => ({ title: fast.name, text: fast.description })),
+        ],
+      };
+    }
+    if (item.href === "/videos") {
+      const article = getPage("/videos");
+      return {
+        kicker: article?.kicker || "Ouvir e ver",
+        paragraphs: [article?.intro || item.description, ...(article?.sections.flatMap((s) => s.body) || [])],
+        blocks: catalogByKind("video").map((v) => ({ title: v.title, text: v.summary })),
+      };
+    }
+    if (item.href === "/formacao") {
+      const formation = getPage("/formacao");
+      const library = getPage("/biblioteca");
+      return {
+        kicker: "Estude a fé",
+        paragraphs: [formation?.intro || item.description, library?.intro || ""],
+        blocks: catalogByKind("formation")
+          .slice(0, 6)
+          .map((link) => ({ title: link.title, text: link.summary })),
+      };
+    }
+    return {
+      kicker: home.donationsKicker,
+      paragraphs: [home.donationsIntro],
+      blocks: home.donationsProjects.map((project) => ({ title: project.title, text: project.text })),
+    };
+  })();
 
   useEffect(() => {
     const timer = window.setTimeout(() => closeRef.current?.focus(), 40);
@@ -304,7 +215,7 @@ function ShortcutModal({ item, onClose }: { item: ShortcutItem; onClose: () => v
   );
 }
 
-function FaqModal({ item, onClose }: { item: FaqItem; onClose: () => void }) {
+function FaqModal({ item, onClose }: { item: FaqEntry; onClose: () => void }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -366,7 +277,7 @@ function EparquiaCard({
   card,
   fit,
 }: {
-  card: (typeof EPARQUIA_CARDS)[number];
+  card: EparquiaHomeCard;
   fit?: boolean;
 }) {
   return (
@@ -397,15 +308,21 @@ function EparquiaCard({
 }
 
 export function Home() {
+  const { data, home, featuredBlocksFor } = useSite();
   const [openShortcut, setOpenShortcut] = useState<ShortcutItem | null>(null);
-  const [openFaq, setOpenFaq] = useState<FaqItem | null>(null);
+  const [openFaq, setOpenFaq] = useState<FaqEntry | null>(null);
+  const homeTopBlocks = featuredBlocksFor("/", "top");
+  const homeBottomBlocks = featuredBlocksFor("/", "bottom");
 
   return (
     <div>
+      {homeTopBlocks.map((block, idx) => (
+        <FeaturedPerson key={block.id || `home-top-${idx}`} {...block} />
+      ))}
       <section className="relative isolate bg-ivory text-ink">
         <nav id="atalhos" aria-label="Atalhos da página inicial" className="site-section mx-auto w-full max-w-[1280px] scroll-mt-24 px-4">
           <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
-            {HERO_SHORTCUTS.map((item) => (
+            {home.shortcuts.map((item) => (
               <li key={item.href}>
                 <button
                   type="button"
@@ -441,26 +358,19 @@ export function Home() {
 
       <section className="site-section px-4">
         <div className="mx-auto w-full max-w-site overflow-hidden rounded-3xl bg-white px-4 py-16 sm:px-8 sm:py-20">
-          <p className="kicker">Primeira vez aqui?</p>
-          <h2 className="mt-3 font-serif text-4xl">É sua primeira vez conhecendo a Igreja Ortodoxa?</h2>
-          <p className="mt-4 max-w-3xl text-lg text-stone">
-            Visitantes são bem-vindos. Não é preciso saber grego nem memorizar o ofício. Basta chegar com respeito, observar
-            e deixar a liturgia ensinar.
-          </p>
+          <p className="kicker">{home.firstVisitKicker}</p>
+          <h2 className="mt-3 font-serif text-4xl">{home.firstVisitTitle}</h2>
+          <p className="mt-4 max-w-3xl text-lg text-stone">{home.firstVisitDescription}</p>
           <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              { title: "Quem pode visitar", text: "Todos. A Santa Comunhão é reservada aos fiéis ortodoxos preparados." },
-              { title: "O que esperar", text: "Canto, ícones, incenso e uma liturgia que costuma durar de uma hora e meia a duas horas." },
-              { title: "Como se portar", text: "Roupa recatada, silêncio, chegar alguns minutos antes e cumprimentar o sacerdote ao final." },
-            ].map((item) => (
+            {home.firstVisitCards.map((item) => (
               <div key={item.title} className="rounded-3xl border border-burgundy/10 bg-ivory p-6">
                 <h3 className="font-serif text-2xl">{item.title}</h3>
                 <p className="mt-2 text-stone">{item.text}</p>
               </div>
             ))}
           </div>
-          <Link className="btn btn-gold mt-8" to="/primeira-visita">
-            Comece aqui
+          <Link className="btn btn-gold mt-8" to={home.firstVisitCtaHref || "/primeira-visita"}>
+            {home.firstVisitCtaLabel || "Comece aqui"}
           </Link>
         </div>
       </section>
@@ -470,7 +380,7 @@ export function Home() {
           <div className="lg:hidden">
             <div className="overflow-hidden rounded-[1.75rem] bg-burgundy shadow-card">
               <video
-                src={EPARQUIA_VIDEO}
+                src={home.eparquiaVideo}
                 className="h-[493px] w-full object-cover"
                 controls
                 playsInline
@@ -480,12 +390,12 @@ export function Home() {
             </div>
 
             <div className="mt-6">
-              <p className="kicker">Eparquia</p>
-              <h2 className="mt-2 font-serif text-3xl leading-tight text-ink">Homens a serviço da Igreja.</h2>
+              <p className="kicker">{home.eparquiaKicker}</p>
+              <h2 className="mt-2 font-serif text-3xl leading-tight text-ink">{home.eparquiaTitle}</h2>
             </div>
 
             <ul className="mt-5 space-y-8">
-              {EPARQUIA_CARDS.map((card) => (
+              {home.eparquiaCards.map((card) => (
                 <li key={card.slug}>
                   <EparquiaCard card={card} />
                 </li>
@@ -496,7 +406,7 @@ export function Home() {
           <div className="hidden lg:grid lg:h-[666px] lg:grid-cols-[350px_minmax(0,1fr)] lg:items-stretch lg:gap-8">
             <div className="h-full overflow-hidden rounded-[1.75rem] bg-burgundy shadow-card">
               <video
-                src={EPARQUIA_VIDEO}
+                src={home.eparquiaVideo}
                 className="h-full w-full object-cover"
                 controls
                 playsInline
@@ -507,12 +417,12 @@ export function Home() {
 
             <div className="flex h-full min-h-0 min-w-0 flex-col">
               <div className="mb-4 shrink-0">
-                <p className="kicker">Eparquia</p>
-                <h2 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-[2rem]">Homens a serviço da Igreja.</h2>
+                <p className="kicker">{home.eparquiaKicker}</p>
+                <h2 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-[2rem]">{home.eparquiaTitle}</h2>
               </div>
 
               <ul className="grid min-h-0 flex-1 grid-cols-2 gap-x-6 gap-y-4">
-                {EPARQUIA_CARDS.map((card) => (
+                {home.eparquiaCards.map((card) => (
                   <li key={card.slug} className="min-h-0">
                     <EparquiaCard card={card} fit />
                   </li>
@@ -538,7 +448,7 @@ export function Home() {
           <p className="kicker">Perguntas frequentes</p>
           <h2 className="mt-3 font-serif text-4xl">O que as pessoas perguntam.</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {FAQ_ITEMS.slice(0, 4).map((item) => (
+            {data.faq.slice(0, 4).map((item) => (
               <button
                 key={item.question}
                 type="button"
@@ -553,6 +463,9 @@ export function Home() {
           </div>
         </div>
       </section>
+      {homeBottomBlocks.map((block, idx) => (
+        <FeaturedPerson key={block.id || `home-bottom-${idx}`} {...block} />
+      ))}
       {openShortcut ? <ShortcutModal item={openShortcut} onClose={() => setOpenShortcut(null)} /> : null}
       {openFaq ? <FaqModal item={openFaq} onClose={() => setOpenFaq(null)} /> : null}
     </div>

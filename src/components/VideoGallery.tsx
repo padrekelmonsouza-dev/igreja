@@ -1,7 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { FEATURED_VIDEO, HISTORY_VIDEOS } from "../data/videos";
-
-const HISTORY_SOURCES = HISTORY_VIDEOS.map((item) => item.src);
+import { useSite } from "../contexts/SiteContext";
 
 function PlayIcon({ className = "h-7 w-7" }: { className?: string }) {
   return (
@@ -66,10 +64,11 @@ function VideoModal({ src, portrait, onClose }: { src: string; portrait?: boolea
   );
 }
 
-const GRID_VIDEOS = HISTORY_SOURCES.slice(0, 10);
-
 export function VideoGallery() {
+  const { data } = useSite();
   const [active, setActive] = useState<{ src: string; portrait?: boolean } | null>(null);
+  const featuredVideo = data.home.galleryFeaturedVideo;
+  const gridVideos = data.home.galleryHistoryVideos.slice(0, 10);
 
   return (
     <div>
@@ -78,10 +77,10 @@ export function VideoGallery() {
       <div className="mt-4 grid items-start gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
         <button
           type="button"
-          onClick={() => setActive({ src: FEATURED_VIDEO, portrait: true })}
+          onClick={() => setActive({ src: featuredVideo, portrait: true })}
           className="relative mx-auto aspect-[9/16] w-full overflow-hidden rounded-2xl bg-ink lg:mx-0 lg:h-[36.59rem] lg:w-auto"
         >
-          <video src={FEATURED_VIDEO} className="h-full w-full object-cover" muted playsInline preload="metadata" />
+          <video src={featuredVideo} className="h-full w-full object-cover" muted playsInline preload="metadata" />
           <span className="absolute inset-0 grid place-items-center bg-ink/20">
             <span className="grid h-8 w-8 place-items-center rounded-full border border-white/80 bg-black/35">
               <PlayIcon className="h-4 w-4" />
@@ -90,14 +89,14 @@ export function VideoGallery() {
         </button>
 
         <div className="grid h-[12rem] grid-cols-5 grid-rows-2 gap-2 lg:h-[36.59rem]">
-          {GRID_VIDEOS.map((src, index) => (
+          {gridVideos.map((item, index) => (
             <button
-              key={`${src}-${index}`}
+              key={`${item.src}-${index}`}
               type="button"
-              onClick={() => setActive({ src })}
+              onClick={() => setActive({ src: item.src })}
               className="relative overflow-hidden rounded-xl bg-ink"
             >
-              <video src={src} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+              <video src={item.src} muted playsInline preload="metadata" className="h-full w-full object-cover" />
               <span className="absolute inset-0 grid place-items-center bg-ink/20">
                 <span className="grid h-8 w-8 place-items-center rounded-full border border-white/80 bg-black/35">
                   <PlayIcon className="h-4 w-4" />

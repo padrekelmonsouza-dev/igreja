@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { PageHero } from "../components/Article";
 import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
-import { NavIcon } from "../components/NavIcon";
-import { LITURGY_RITES, LITURGY_TOPICS, type LiturgyRite, type LiturgyTopic } from "../data/liturgy";
+import { NavIcon, type NavIconName } from "../components/NavIcon";
+import { useSite } from "../contexts/SiteContext";
+import type { LiturgicalCardItem, LiturgicalTopicItem } from "../types/cms";
 
 type ModalItem =
-  | { kind: "rite"; data: LiturgyRite }
-  | { kind: "topic"; data: LiturgyTopic };
+  | { kind: "rite"; data: LiturgicalCardItem }
+  | { kind: "topic"; data: LiturgicalTopicItem };
 
 function LiturgyModal({ item, onClose }: { item: ModalItem; onClose: () => void }) {
   const titleId = useId();
@@ -54,7 +55,7 @@ function LiturgyModal({ item, onClose }: { item: ModalItem; onClose: () => void 
           <div className="flex min-w-0 items-start gap-3">
             {isRite ? null : (
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-burgundy text-gold-soft ring-1 ring-gold/30">
-                <NavIcon name={item.data.icon} className="h-6 w-6" />
+                <NavIcon name={item.data.icon as NavIconName} className="h-6 w-6" />
               </span>
             )}
             <div>
@@ -75,8 +76,8 @@ function LiturgyModal({ item, onClose }: { item: ModalItem; onClose: () => void 
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-5">
-          {paragraphs.map((paragraph) => (
-            <p key={paragraph} className="mt-3 text-base leading-7 text-ink first:mt-0">
+          {paragraphs.map((paragraph, idx) => (
+            <p key={idx} className="mt-3 text-base leading-7 text-ink first:mt-0">
               {paragraph}
             </p>
           ))}
@@ -86,7 +87,7 @@ function LiturgyModal({ item, onClose }: { item: ModalItem; onClose: () => void 
   );
 }
 
-function RiteCard({ rite, onOpen }: { rite: LiturgyRite; onOpen: () => void }) {
+function RiteCard({ rite, onOpen }: { rite: LiturgicalCardItem; onOpen: () => void }) {
   return (
     <button
       type="button"
@@ -110,7 +111,7 @@ function RiteCard({ rite, onOpen }: { rite: LiturgyRite; onOpen: () => void }) {
   );
 }
 
-function TopicCard({ topic, onOpen }: { topic: LiturgyTopic; onOpen: () => void }) {
+function TopicCard({ topic, onOpen }: { topic: LiturgicalTopicItem; onOpen: () => void }) {
   return (
     <button
       type="button"
@@ -118,7 +119,7 @@ function TopicCard({ topic, onOpen }: { topic: LiturgyTopic; onOpen: () => void 
       className="group flex h-full flex-col rounded-[1.75rem] bg-white p-6 text-left shadow-card ring-1 ring-burgundy/10 transition hover:-translate-y-0.5"
     >
       <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[linear-gradient(160deg,#6E121C,#9B2430)] text-gold-soft shadow-[inset_0_1px_0_rgba(255,255,255,.22)]">
-        <NavIcon name={topic.icon} className="h-7 w-7" />
+        <NavIcon name={topic.icon as NavIconName} className="h-7 w-7" />
       </span>
       <h3 className="mt-5 font-serif text-2xl leading-tight text-ink">{topic.title}</h3>
       <p className="mt-2 text-sm leading-6 text-stone">{topic.summary}</p>
@@ -127,14 +128,15 @@ function TopicCard({ topic, onOpen }: { topic: LiturgyTopic; onOpen: () => void 
 }
 
 export function Liturgia() {
+  const { liturgical } = useSite();
   const [open, setOpen] = useState<ModalItem | null>(null);
 
   return (
     <>
       <PageHero
-        kicker="O coração da vida ortodoxa"
-        title="Liturgia"
-        intro="As principais liturgias da Ortodoxia e o sentido da Divina Liturgia."
+        kicker={liturgical.liturgyHero.kicker}
+        title={liturgical.liturgyHero.title}
+        intro={liturgical.liturgyHero.intro}
         crumbs={[{ href: "/liturgia", label: "Liturgia" }]}
       />
 
@@ -143,12 +145,12 @@ export function Liturgia() {
           <p className="kicker">Ritos da Igreja</p>
           <h2 className="mt-3 font-serif text-4xl">As liturgias da Ortodoxia.</h2>
           <p className="mt-3 max-w-3xl text-stone">
-            Três formulações principais do Oriente: São João Crisóstomo, São Basílio e São Tiago. Como
-            complemento histórico, a liturgia latina do primeiro milênio.
+            Três formulações principais do Oriente: São João Crisóstomo, São Basílio e São Tiago. Como complemento
+            histórico, a liturgia latina do primeiro milênio.
           </p>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {LITURGY_RITES.map((rite) => (
+          {liturgical.liturgyRites.map((rite) => (
             <RiteCard key={rite.slug} rite={rite} onOpen={() => setOpen({ kind: "rite", data: rite })} />
           ))}
         </div>
@@ -163,7 +165,7 @@ export function Liturgia() {
           </p>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {LITURGY_TOPICS.map((topic) => (
+          {liturgical.liturgyTopics.map((topic) => (
             <TopicCard key={topic.slug} topic={topic} onOpen={() => setOpen({ kind: "topic", data: topic })} />
           ))}
         </div>

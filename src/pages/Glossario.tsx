@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
 import { Related } from "../components/Related";
-import { GLOSSARY } from "../data/glossary";
+import { useSite } from "../contexts/SiteContext";
 
 export function Glossario() {
-  const grouped = GLOSSARY.reduce<Record<string, typeof GLOSSARY>>((acc, item) => {
-    const letter = item.term.normalize("NFD").replace(/\p{Diacritic}/gu, "")[0].toUpperCase();
+  const { data } = useSite();
+
+  const grouped = data.glossary.reduce<Record<string, typeof data.glossary>>((acc, item) => {
+    const letter = (item.term.normalize("NFD").replace(/\p{Diacritic}/gu, "")[0] || "#").toUpperCase();
     acc[letter] = acc[letter] ? [...acc[letter], item] : [item];
     return acc;
   }, {});
@@ -24,7 +26,7 @@ export function Glossario() {
             <h2 className="mb-4 font-serif text-3xl text-burgundy">{letter}</h2>
             <div className="space-y-4">
               {terms.map((item) => (
-                <article key={item.term} className="rounded-2xl border border-burgundy/12 bg-white p-5">
+                <article key={item.id} className="rounded-2xl border border-burgundy/12 bg-white p-5">
                   <h3 className="text-xl">{item.term}</h3>
                   <p className="mt-2 leading-7 text-[#3a342d]">{item.definition}</p>
                   {item.href ? (

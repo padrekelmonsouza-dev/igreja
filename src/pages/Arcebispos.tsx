@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
-import { ARCHBISHOPS } from "../data/clergy";
+import { useSite } from "../contexts/SiteContext";
 
 export function Arcebispos() {
+  const { archbishops } = useSite();
+
   return (
     <>
       <PageHero
@@ -15,7 +17,7 @@ export function Arcebispos() {
         ]}
       />
       <div className="site-section mx-auto grid w-full max-w-site gap-5 px-4 md:grid-cols-2">
-        {ARCHBISHOPS.map((person) => (
+        {archbishops.map((person) => (
           <Link
             key={person.slug}
             to={`/igreja/hierarquia/${person.slug}`}
