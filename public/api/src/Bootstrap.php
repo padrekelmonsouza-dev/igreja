@@ -5,6 +5,13 @@ final class ApiBootstrap
 {
     private static ?PDO $pdo = null;
     private static array $config = [];
+    private static string $configSource = 'unknown';
+
+    public static function configSource(): string
+    {
+        self::config();
+        return self::$configSource;
+    }
 
     private static function env(string $key): string
     {
@@ -32,8 +39,9 @@ final class ApiBootstrap
         if ($custom !== '') {
             $candidates[] = rtrim($custom, '/');
         }
-        // Pasta pai de public_html (mesmo domínio, fora do document root sobrescrito pelo deploy)
+        // Pasta pai de public_html e pasta raiz da conta (fora do document root sobrescrito pelo deploy)
         $candidates[] = dirname(__DIR__, 3) . '/.theotokos-storage';
+        $candidates[] = dirname(__DIR__, 4) . '/.theotokos-storage';
         $home = self::env('HOME');
         if ($home !== '') {
             $candidates[] = rtrim($home, '/') . '/.theotokos-storage';
@@ -79,6 +87,7 @@ final class ApiBootstrap
         if ($dbUrl !== '') {
             $parts = parse_url($dbUrl);
             if (is_array($parts) && !empty($parts['host']) && !empty($parts['path'])) {
+                self::$configSource = 'env:DATABASE_URL';
                 self::$config = [
                     'db_host' => $parts['host'],
                     'db_port' => (string) ($parts['port'] ?? '3306'),
@@ -95,35 +104,42 @@ final class ApiBootstrap
         $envDbName = self::env('DB_NAME');
         $envDbUser = self::env('DB_USER');
         if ($envDbName !== '' && $envDbUser !== '') {
+            self::$configSource = 'env:DB_NAME';
             self::$config = [
                 'db_host' => self::env('DB_HOST') ?: '127.0.0.1',
                 'db_port' => self::env('DB_PORT') ?: '3306',
                 'db_name' => $envDbName,
                 'db_user' => $envDbUser,
-                'db_pass' => self::env('DB_PASS'),
+                'db_pass' => self::env('DB_PASS') ?: self::env('DB_PASSWORD'),
                 'cookie_secure' => $cookieSecure,
             ];
             return self::$config;
         }
 
-        // 3. Arquivo persistente FORA de public_html (não é apagado no deploy automático)
-        $persistentCfg = self::persistentConfigPath();
-        if ($persistentCfg && @file_exists($persistentCfg)) {
-            $loaded = require $persistentCfg;
+        // 3. Arquivo local api/config.php (gerado no build via Hostinger Env ou pelo setup.php)
+        $localCfg = dirname(__DIR__) . '/config.php';
+        if (file_exists($localCfg)) {
+            $loaded = require $localCfg;
             if (is_array($loaded)) {
+                self::$configSource = 'local:api/config.php';
                 self::$config = $loaded;
                 return self::$config;
             }
         }
 
-        // 4. Arquivo local em api/config.php
-        $localCfg = dirname(__DIR__) . '/config.php';
-        if (file_exists($localCfg)) {
-            self::$config = require $localCfg;
-            return self::$config;
+        // 4. Arquivo persistente FORA de public_html (não é apagado no deploy automático)
+        $persistentCfg = self::persistentConfigPath();
+        if ($persistentCfg && @file_exists($persistentCfg)) {
+            $loaded = require $persistentCfg;
+            if (is_array($loaded)) {
+                self::$configSource = 'persistent:storage/config.php';
+                self::$config = $loaded;
+                return self::$config;
+            }
         }
 
         // 5. Fallback de exemplo
+        self::$configSource = 'example';
         self::$config = require dirname(__DIR__) . '/config.example.php';
         return self::$config;
     }

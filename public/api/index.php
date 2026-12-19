@@ -18,6 +18,24 @@ $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/api', PHP_URL_PATH) ?: '/api';
 $route = preg_replace('#^/api/?#', '', $uriPath) ?? '';
 $route = trim($route, '/');
 
+if ($route === 'health' && $method === 'GET') {
+    $dbOk = false;
+    $dbErr = null;
+    try {
+        ApiBootstrap::db()->query('SELECT 1');
+        $dbOk = true;
+    } catch (Throwable $e) {
+        $dbErr = $e->getMessage();
+    }
+    ApiBootstrap::json([
+        'ok' => true,
+        'db' => $dbOk,
+        'configSource' => ApiBootstrap::configSource(),
+        'persistentDirAvailable' => ApiBootstrap::persistentDir() !== null,
+        'error' => $dbOk ? null : $dbErr,
+    ]);
+}
+
 function jsonCol(mixed $val): string
 {
     return json_encode($val ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]';
