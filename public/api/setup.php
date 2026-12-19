@@ -12,23 +12,23 @@ require_once __DIR__ . '/src/Bootstrap.php';
 $localLock = __DIR__ . '/setup.lock';
 $persistentLock = ApiBootstrap::persistentLockPath();
 
-$isLocked = file_exists($localLock) || ($persistentLock && @file_exists($persistentLock));
+$isLocked = false;
 
-// Se já existe conexão funcional e pelo menos 1 admin no banco, trava automaticamente
-if (!$isLocked) {
-    try {
-        $pdoCheck = ApiBootstrap::db();
-        $admins = (int) $pdoCheck->query("SELECT COUNT(*) FROM users WHERE role = 'admin' AND active = 1")->fetchColumn();
-        if ($admins > 0) {
-            if ($persistentLock) {
-                @file_put_contents($persistentLock, date('c'));
-            }
-            @file_put_contents($localLock, date('c'));
-            $isLocked = true;
+// Só trava o setup se o banco estiver REALMENTE conectando e já tiver pelo menos 1 admin ativo
+try {
+    $pdoCheck = ApiBootstrap::db();
+    $admins = (int) $pdoCheck->query("SELECT COUNT(*) FROM users WHERE role = 'admin' AND active = 1")->fetchColumn();
+    if ($admins > 0) {
+        if ($persistentLock && !@file_exists($persistentLock)) {
+            @file_put_contents($persistentLock, date('c'));
         }
-    } catch (Throwable) {
-        // Banco ainda não configurado — segue para o formulário
+        if (!file_exists($localLock)) {
+            @file_put_contents($localLock, date('c'));
+        }
+        $isLocked = true;
     }
+} catch (Throwable) {
+    // Banco ainda não conectou — permite configurar/reconectar pelo formulário abaixo
 }
 
 if ($isLocked) {

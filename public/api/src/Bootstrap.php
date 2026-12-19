@@ -73,6 +73,59 @@ final class ApiBootstrap
         return $dir ? $dir . '/setup.lock' : null;
     }
 
+    /**
+     * Parseia DATABASE_URL de forma segura mesmo quando a senha contém '+', '#', '?' ou '@'.
+     */
+    private static function parseDatabaseUrl(string $url): ?array
+    {
+        $url = trim($url);
+        if ($url === '' || !preg_match('#^mysql(?:2)?://(.+)$#i', $url, $m)) {
+            return null;
+        }
+        $rest = $m[1];
+        // Divide no ÚLTIMO '@' (para suportar '@' na senha)
+        $atPos = strrpos($rest, '@');
+        if ($atPos === false) {
+            return null;
+        }
+        $creds = substr($rest, 0, $atPos);
+        $hostAndDb = substr($rest, $atPos + 1);
+
+        $colonPos = strpos($creds, ':');
+        $user = $colonPos === false ? $creds : substr($creds, 0, $colonPos);
+        $pass = $colonPos === false ? '' : substr($creds, $colonPos + 1);
+
+        // Remove query string (?ssl=...) do host/db
+        $qPos = strpos($hostAndDb, '?');
+        if ($qPos !== false) {
+            $hostAndDb = substr($hostAndDb, 0, $qPos);
+        }
+        $slashPos = strpos($hostAndDb, '/');
+        if ($slashPos === false) {
+            return null;
+        }
+        $hostPort = substr($hostAndDb, 0, $slashPos);
+        $dbName = ltrim(substr($hostAndDb, $slashPos + 1), '/');
+
+        $host = $hostPort;
+        $port = '3306';
+        if (str_contains($hostPort, ':')) {
+            [$host, $port] = explode(':', $hostPort, 2);
+        }
+
+        if ($host === '' || $dbName === '') {
+            return null;
+        }
+
+        return [
+            'db_host' => $host,
+            'db_port' => $port ?: '3306',
+            'db_name' => rawurldecode($dbName),
+            'db_user' => rawurldecode($user),
+            'db_pass' => rawurldecode($pass),
+        ];
+    }
+
     public static function config(): array
     {
         if (!empty(self::$config)) {
@@ -82,25 +135,31 @@ final class ApiBootstrap
         $cookieSecure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
 
-        // 1. Variável de ambiente DATABASE_URL (Hostinger)
-        $dbUrl = self::env('DATABASE_URL');
-        if ($dbUrl !== '') {
-            $parts = parse_url($dbUrl);
-            if (is_array($parts) && !empty($parts['host']) && !empty($parts['path'])) {
-                self::$configSource = 'env:DATABASE_URL';
-                self::$config = [
-                    'db_host' => $parts['host'],
-                    'db_port' => (string) ($parts['port'] ?? '3306'),
-                    'db_name' => ltrim((string) $parts['path'], '/'),
-                    'db_user' => isset($parts['user']) ? urldecode($parts['user']) : '',
-                    'db_pass' => isset($parts['pass']) ? urldecode($parts['pass']) : '',
-                    'cookie_secure' => $cookieSecure,
-                ];
+        // 1. Arquivo persistente FORA de public_html (gravado e validado pelo /api/setup.php — sobrevive a todos os deploys)
+        $persistentCfg = self::persistentConfigPath();
+        if ($persistentCfg && @file_exists($persistentCfg)) {
+            $loaded = require $persistentCfg;
+            if (is_array($loaded) && !empty($loaded['db_name'])) {
+                self::$configSource = 'persistent:storage/config.php';
+                $loaded['cookie_secure'] = $cookieSecure;
+                self::$config = $loaded;
                 return self::$config;
             }
         }
 
-        // 2. Variáveis de ambiente DB_NAME / DB_USER / DB_PASS
+        // 2. Arquivo local api/config.php
+        $localCfg = dirname(__DIR__) . '/config.php';
+        if (file_exists($localCfg)) {
+            $loaded = require $localCfg;
+            if (is_array($loaded) && !empty($loaded['db_name'])) {
+                self::$configSource = 'local:api/config.php';
+                $loaded['cookie_secure'] = $cookieSecure;
+                self::$config = $loaded;
+                return self::$config;
+            }
+        }
+
+        // 3. Variáveis de ambiente explícitas DB_NAME / DB_USER / DB_PASS
         $envDbName = self::env('DB_NAME');
         $envDbUser = self::env('DB_USER');
         if ($envDbName !== '' && $envDbUser !== '') {
@@ -116,26 +175,12 @@ final class ApiBootstrap
             return self::$config;
         }
 
-        // 3. Arquivo local api/config.php (gerado no build via Hostinger Env ou pelo setup.php)
-        $localCfg = dirname(__DIR__) . '/config.php';
-        if (file_exists($localCfg)) {
-            $loaded = require $localCfg;
-            if (is_array($loaded)) {
-                self::$configSource = 'local:api/config.php';
-                self::$config = $loaded;
-                return self::$config;
-            }
-        }
-
-        // 4. Arquivo persistente FORA de public_html (não é apagado no deploy automático)
-        $persistentCfg = self::persistentConfigPath();
-        if ($persistentCfg && @file_exists($persistentCfg)) {
-            $loaded = require $persistentCfg;
-            if (is_array($loaded)) {
-                self::$configSource = 'persistent:storage/config.php';
-                self::$config = $loaded;
-                return self::$config;
-            }
+        // 4. Variável de ambiente DATABASE_URL (Hostinger) com parser seguro para caracteres especiais
+        $parsedUrl = self::parseDatabaseUrl(self::env('DATABASE_URL'));
+        if ($parsedUrl !== null) {
+            self::$configSource = 'env:DATABASE_URL';
+            self::$config = [...$parsedUrl, 'cookie_secure' => $cookieSecure];
+            return self::$config;
         }
 
         // 5. Fallback de exemplo
@@ -148,17 +193,33 @@ final class ApiBootstrap
     {
         if (self::$pdo === null) {
             $cfg = self::config();
-            $dsn = sprintf(
-                'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
-                $cfg['db_host'],
-                $cfg['db_port'] ?? '3306',
-                $cfg['db_name']
-            );
-            self::$pdo = new PDO($dsn, $cfg['db_user'], $cfg['db_pass'], [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ]);
+            $hostsToTry = [$cfg['db_host']];
+            if ($cfg['db_host'] === '127.0.0.1') {
+                $hostsToTry[] = 'localhost';
+            } elseif ($cfg['db_host'] === 'localhost') {
+                $hostsToTry[] = '127.0.0.1';
+            }
+
+            $lastEx = null;
+            foreach ($hostsToTry as $host) {
+                try {
+                    $dsn = sprintf(
+                        'mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
+                        $host,
+                        $cfg['db_port'] ?? '3306',
+                        $cfg['db_name']
+                    );
+                    self::$pdo = new PDO($dsn, $cfg['db_user'], $cfg['db_pass'], [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_EMULATE_PREPARES => false,
+                    ]);
+                    return self::$pdo;
+                } catch (PDOException $e) {
+                    $lastEx = $e;
+                }
+            }
+            throw $lastEx;
         }
         return self::$pdo;
     }
