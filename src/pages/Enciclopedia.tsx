@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { NavLabel } from "../components/NavIcon";
 import { useSite } from "../contexts/SiteContext";
 import { iconForPath } from "../data/content";
@@ -25,17 +26,24 @@ const GROUPS = [
 
 export function Enciclopedia() {
   const { data } = useSite();
+  const meta = useDynamicRouteMeta("/enciclopedia", {
+    kicker: "Enciclopédia",
+    title: "Biblioteca viva de conteúdos",
+    intro: "Artigos, formação, história, glossário e vida comunitária.",
+  });
   const knownPaths = new Set(GROUPS.flatMap((g) => g.paths));
   const customPages = data.pages.filter((p) => !knownPaths.has(p.path));
 
   return (
     <>
       <PageHero
-        kicker="Enciclopédia ortodoxa"
-        title="A biblioteca viva da Igreja Ortodoxa no Brasil"
-        intro="Artigos para quem pesquisa a fé ortodoxa em português: doutrina, história, liturgia, santos, glossário e vida paroquial."
-        crumbs={[{ href: "/enciclopedia", label: "Enciclopédia" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/enciclopedia", label: meta.title }]}
       />
+      <PageTopSlot path="/enciclopedia" />
+      <PageExtraContent path="/enciclopedia" />
       <section className="site-section mx-auto w-full max-w-site px-4">
         <div className="mb-10 grid gap-3 sm:grid-cols-3">
           <Link to="/perguntas-frequentes" className="rounded-2xl border border-burgundy/10 bg-white p-5 hover:shadow-card">
@@ -110,6 +118,7 @@ export function Enciclopedia() {
           </section>
         ) : null}
       </section>
+      <PageBottomSlot path="/enciclopedia" />
     </>
   );
 }

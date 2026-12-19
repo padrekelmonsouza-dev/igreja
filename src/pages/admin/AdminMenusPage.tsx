@@ -41,9 +41,11 @@ function contentEditorTarget(href: string): string | null {
   if (href === "/igreja" || href === "/ortodoxia" || href === "/politica-de-privacidade" || href === "/termos-de-uso") {
     return "/admin/identidade-home?tab=hubs";
   }
-  if (href === "/liturgia" || href === "/catequese" || href === "/missoes" || href === "/sacramentos" || href === "/calendario") {
-    return "/admin/liturgia-calendario";
-  }
+  if (href === "/liturgia") return "/admin/liturgia-calendario?tab=liturgy";
+  if (href === "/catequese") return "/admin/liturgia-calendario?tab=catechesis";
+  if (href === "/missoes") return "/admin/liturgia-calendario?tab=missions";
+  if (href === "/sacramentos") return "/admin/liturgia-calendario?tab=sacraments";
+  if (href === "/calendario") return "/admin/liturgia-calendario?tab=calendar";
   if (href === "/arcebispos") {
     return "/admin/clero-comunidades?filter=diretoria";
   }
@@ -271,7 +273,7 @@ export function AdminMenusPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       {editorUrl ? (
                         <button
                           type="button"
@@ -280,6 +282,16 @@ export function AdminMenusPage() {
                           title="Editar conteúdo desta página"
                         >
                           Editar Conteúdo →
+                        </button>
+                      ) : null}
+                      {item.href.startsWith("/") && item.href !== "/" && editorUrl && !editorUrl.startsWith("/admin/paginas") ? (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/admin/paginas?path=${encodeURIComponent(item.href)}`)}
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                          title="Editar textos, seções e blocos de destaque desta rota"
+                        >
+                          Página & Destaques
                         </button>
                       ) : null}
                       <button

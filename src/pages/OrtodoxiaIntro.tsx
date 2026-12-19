@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArticleBody, PageHero } from "../components/Article";
+import { PageBottomSlot, PageTopSlot } from "../components/PageBlocks";
 import { Related } from "../components/Related";
 import { useSite } from "../contexts/SiteContext";
 
@@ -34,6 +35,7 @@ export function OrtodoxiaIntro() {
           { href: page.path, label: page.title },
         ]}
       />
+      <PageTopSlot path={page.path} />
       <ArticleBody page={page} />
       <section className="site-section mx-auto w-full max-w-site px-4">
         <h2 className="font-serif text-3xl">Perguntas frequentes</h2>
@@ -53,6 +55,7 @@ export function OrtodoxiaIntro() {
           )}
         </div>
       </section>
+      <PageBottomSlot path={page.path} />
       <Related paths={page.related} />
     </>
   );

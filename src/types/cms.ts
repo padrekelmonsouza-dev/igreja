@@ -193,6 +193,21 @@ export interface HomePageContent {
   founderSection: FeaturedPersonBlock;
   abbotSection: FeaturedPersonBlock;
   featuredBlocks?: FeaturedPersonBlock[];
+  knowOrthodoxy?: {
+    kicker: string;
+    title: string;
+    topics: { href: string; title: string }[];
+    celebrationsKicker: string;
+    celebrationsTitle: string;
+    celebrationsDescription: string;
+    nextBoxKicker: string;
+    nextBoxTitle: string;
+    nextBoxDescription: string;
+    primaryCtaLabel: string;
+    primaryCtaHref: string;
+    secondaryCtaLabel: string;
+    secondaryCtaHref: string;
+  };
   donationsKicker: string;
   donationsTitle: string;
   donationsIntro: string;

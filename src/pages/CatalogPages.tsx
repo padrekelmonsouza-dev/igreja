@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { CategoryPills, OfficialNotice } from "../components/ShareBar";
 import { useSite } from "../contexts/SiteContext";
 import {
@@ -29,6 +30,7 @@ function CatalogLayout({
   empty: string;
 }) {
   const [active, setActive] = useState("todos");
+  const meta = useDynamicRouteMeta(path, { kicker, title, intro });
   const filtered = useMemo(
     () => (active === "todos" ? items : items.filter((item) => item.category === active)),
     [active, items],
@@ -36,7 +38,9 @@ function CatalogLayout({
 
   return (
     <>
-      <PageHero kicker={kicker} title={title} intro={intro} crumbs={[{ href: path, label: title }]} />
+      <PageHero kicker={meta.kicker} title={meta.title} intro={meta.intro} crumbs={[{ href: path, label: meta.title }]} />
+      <PageTopSlot path={path} />
+      <PageExtraContent path={path} />
       <section className="site-section mx-auto w-full max-w-site px-4">
         <CategoryPills items={categories} active={active} onSelect={setActive} />
         {filtered.length === 0 ? (
@@ -102,6 +106,7 @@ function CatalogLayout({
           </div>
         )}
       </section>
+      <PageBottomSlot path={path} />
     </>
   );
 }
@@ -110,6 +115,11 @@ export function Formacao() {
   const { catalogByKind, getPage } = useSite();
   const [active, setActive] = useState("todos");
   const article = getPage("/formacao");
+  const meta = useDynamicRouteMeta("/formacao", {
+    kicker: "Formação",
+    title: "Área de formação",
+    intro: article?.intro || "Caminhos de estudo para conhecer a fé e a tradição ortodoxas.",
+  });
   const allItems = catalogByKind("formation");
   const items = active === "todos" ? allItems : allItems.filter((item) => item.category === active);
   const emptyCategory = active !== "todos" && items.length === 0;
@@ -117,11 +127,13 @@ export function Formacao() {
   return (
     <>
       <PageHero
-        kicker="Formação"
-        title="Área de formação"
-        intro={article?.intro || "Caminhos de estudo para conhecer a fé e a tradição ortodoxas."}
-        crumbs={[{ href: "/formacao", label: "Formação" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/formacao", label: meta.title }]}
       />
+      <PageTopSlot path="/formacao" />
+      <PageExtraContent path="/formacao" />
       <section className="site-section mx-auto w-full max-w-site px-4">
         <CategoryPills items={FORMATION_CATEGORIES} active={active} onSelect={setActive} />
         {emptyCategory ? (
@@ -151,6 +163,7 @@ export function Formacao() {
           </div>
         )}
       </section>
+      <PageBottomSlot path="/formacao" />
     </>
   );
 }

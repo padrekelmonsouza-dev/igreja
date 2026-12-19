@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { PageHero } from "../components/Article";
 import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
 import { NavIcon, type NavIconName } from "../components/NavIcon";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { useSite } from "../contexts/SiteContext";
 import type { LiturgicalCardItem, LiturgicalTopicItem } from "../types/cms";
 
@@ -9,12 +10,12 @@ type ModalItem =
   | { kind: "path"; data: LiturgicalCardItem }
   | { kind: "topic"; data: LiturgicalTopicItem };
 
-function MissaoModal({ item, onClose }: { item: ModalItem; onClose: () => void }) {
+function MissaoModal({ item, sectionLabel, onClose }: { item: ModalItem; sectionLabel: string; onClose: () => void }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const isPath = item.kind === "path";
   const title = item.data.title;
-  const kicker = isPath ? item.data.kicker : "Missões";
+  const kicker = isPath ? item.data.kicker : sectionLabel;
   const paragraphs = item.data.body;
 
   useEffect(() => {
@@ -130,49 +131,52 @@ function TopicCard({ topic, onOpen }: { topic: LiturgicalTopicItem; onOpen: () =
 export function Missoes() {
   const { liturgical } = useSite();
   const [open, setOpen] = useState<ModalItem | null>(null);
+  const meta = useDynamicRouteMeta("/missoes", liturgical.missionsHero);
 
   return (
     <>
       <PageHero
-        kicker={liturgical.missionsHero.kicker}
-        title={liturgical.missionsHero.title}
-        intro={liturgical.missionsHero.intro}
-        crumbs={[{ href: "/missoes", label: "Missões" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/missoes", label: meta.title }]}
       />
 
-      <section id="caminhos" className="site-section mx-auto w-full max-w-[1280px] px-4">
-        <div>
-          <p className="kicker">A missão da Igreja</p>
-          <h2 className="mt-3 font-serif text-4xl">Anunciar, plantar e formar.</h2>
-          <p className="mt-3 max-w-3xl text-stone">
-            O sentido da missão, a presença no Brasil, as comunidades e o modo de ajudar. Cada card abre a explicação
-            completa.
-          </p>
-        </div>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {liturgical.missionsPaths.map((path) => (
-            <PathCard key={path.slug} path={path} onOpen={() => setOpen({ kind: "path", data: path })} />
-          ))}
-        </div>
-      </section>
+      <PageTopSlot path="/missoes" />
+      <PageExtraContent path="/missoes" />
 
-      <section id="temas" className="site-section mx-auto w-full max-w-[1280px] px-4">
-        <div>
-          <p className="kicker">Caminhos da missão</p>
-          <h2 className="mt-3 font-serif text-4xl">Como a Igreja vai ao encontro.</h2>
-          <p className="mt-3 max-w-3xl text-stone">
-            Testemunho, cidades sem paróquia, catequese, comunidades, vocação e o sustento da missão.
-          </p>
-        </div>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {liturgical.missionsTopics.map((topic) => (
-            <TopicCard key={topic.slug} topic={topic} onOpen={() => setOpen({ kind: "topic", data: topic })} />
-          ))}
-        </div>
-      </section>
+      {liturgical.missionsPaths.length > 0 ? (
+        <section id="caminhos" className="site-section mx-auto w-full max-w-[1280px] px-4">
+          <div>
+            <p className="kicker">{liturgical.missionsHero.kicker}</p>
+            <h2 className="mt-3 font-serif text-4xl">{liturgical.missionsHero.title}</h2>
+            <p className="mt-3 max-w-3xl text-stone">{liturgical.missionsHero.intro}</p>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {liturgical.missionsPaths.map((path) => (
+              <PathCard key={path.slug} path={path} onOpen={() => setOpen({ kind: "path", data: path })} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
-      <KnowOrthodoxy />
-      {open ? <MissaoModal item={open} onClose={() => setOpen(null)} /> : null}
+      {liturgical.missionsTopics.length > 0 ? (
+        <section id="temas" className="site-section mx-auto w-full max-w-[1280px] px-4">
+          <div>
+            <p className="kicker">{meta.title}</p>
+            <h2 className="mt-3 font-serif text-4xl">Temas em destaque</h2>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {liturgical.missionsTopics.map((topic) => (
+              <TopicCard key={topic.slug} topic={topic} onOpen={() => setOpen({ kind: "topic", data: topic })} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <PageBottomSlot path="/missoes" />
+      {liturgical.missionsPaths.length > 0 || liturgical.missionsTopics.length > 0 ? <KnowOrthodoxy /> : null}
+      {open ? <MissaoModal item={open} sectionLabel={meta.title} onClose={() => setOpen(null)} /> : null}
     </>
   );
 }

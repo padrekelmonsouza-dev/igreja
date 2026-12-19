@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { OfficialNotice } from "../components/ShareBar";
 import { useSite } from "../contexts/SiteContext";
 import { whatsappUrl } from "../data/communities";
@@ -7,15 +8,22 @@ import { trackEvent } from "../lib/analytics";
 
 export function Doacoes() {
   const { home } = useSite();
+  const meta = useDynamicRouteMeta("/doacoes", {
+    kicker: home.donationsKicker,
+    title: home.donationsTitle,
+    intro: home.donationsIntro,
+  });
 
   return (
     <>
       <PageHero
-        kicker={home.donationsKicker}
-        title={home.donationsTitle}
-        intro={home.donationsIntro}
-        crumbs={[{ href: "/doacoes", label: "Apoie a Igreja" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/doacoes", label: meta.title }]}
       />
+      <PageTopSlot path="/doacoes" />
+      <PageExtraContent path="/doacoes" />
       <section className="site-section mx-auto w-full max-w-site space-y-6 px-4">
         {home.donationsNotice ? <OfficialNotice>{home.donationsNotice}</OfficialNotice> : null}
         {home.donationsPixKey ? (
@@ -36,6 +44,7 @@ export function Doacoes() {
           Falar com a Igreja
         </Link>
       </section>
+      <PageBottomSlot path="/doacoes" />
     </>
   );
 }
@@ -43,15 +52,22 @@ export function Doacoes() {
 export function Contato() {
   const { data, general } = useSite();
   const monastery = data.communities[0];
+  const meta = useDynamicRouteMeta("/contato", {
+    kicker: "Contato",
+    title: "Fale conosco",
+    intro: "Utilize os contatos oficiais publicados pelo portal.",
+  });
 
   return (
     <>
       <PageHero
-        kicker="Contato"
-        title="Fale com a Igreja"
-        intro="Utilize os contatos oficiais já publicados pelo portal."
-        crumbs={[{ href: "/contato", label: "Contato" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/contato", label: meta.title }]}
       />
+      <PageTopSlot path="/contato" />
+      <PageExtraContent path="/contato" />
       <section className="site-section mx-auto grid w-full max-w-site gap-6 px-4 md:grid-cols-2">
         <article className="rounded-3xl border border-burgundy/10 bg-white p-6">
           <h2 className="font-serif text-2xl">{monastery?.name || general.name}</h2>
@@ -89,6 +105,7 @@ export function Contato() {
           </Link>
         </article>
       </section>
+      <PageBottomSlot path="/contato" />
     </>
   );
 }
@@ -103,6 +120,7 @@ export function PoliticaPrivacidade() {
         intro={hubs.privacyIntro}
         crumbs={[{ href: "/politica-de-privacidade", label: "Política de privacidade" }]}
       />
+      <PageTopSlot path="/politica-de-privacidade" />
       <article className="prose-church site-section mx-auto w-full max-w-site px-4">
         {hubs.privacySections.map((sec) => (
           <section key={sec.title} className="mb-6">
@@ -113,6 +131,7 @@ export function PoliticaPrivacidade() {
           </section>
         ))}
       </article>
+      <PageBottomSlot path="/politica-de-privacidade" />
     </>
   );
 }
@@ -127,6 +146,7 @@ export function TermosUso() {
         intro={hubs.termsIntro}
         crumbs={[{ href: "/termos-de-uso", label: "Termos de uso" }]}
       />
+      <PageTopSlot path="/termos-de-uso" />
       <article className="prose-church site-section mx-auto w-full max-w-site px-4">
         {hubs.termsSections.map((sec) => (
           <section key={sec.title} className="mb-6">
@@ -137,6 +157,7 @@ export function TermosUso() {
           </section>
         ))}
       </article>
+      <PageBottomSlot path="/termos-de-uso" />
     </>
   );
 }

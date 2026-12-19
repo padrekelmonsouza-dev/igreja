@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
+import { PageBottomSlot, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { OfficialNotice } from "../components/ShareBar";
 import { useSite } from "../contexts/SiteContext";
 import { MONTH_NAMES, WEEKDAY_NAMES } from "../data/calendar";
@@ -8,6 +9,11 @@ import { MONTH_NAMES, WEEKDAY_NAMES } from "../data/calendar";
 export function Calendario() {
   const { liturgical, getPage } = useSite();
   const article = getPage("/calendario");
+  const meta = useDynamicRouteMeta("/calendario", {
+    kicker: "O tempo da Igreja",
+    title: "Calendário litúrgico ortodoxo",
+    intro: article?.intro || "Festas, santos e jejuns do calendário patrístico.",
+  });
   const today = new Date();
   const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
 
@@ -32,11 +38,12 @@ export function Calendario() {
   return (
     <>
       <PageHero
-        kicker="O tempo da Igreja"
-        title="Calendário litúrgico ortodoxo"
-        intro={article?.intro || "Festas, santos e jejuns do calendário patrístico."}
-        crumbs={[{ href: "/calendario", label: "Calendário" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/calendario", label: meta.title }]}
       />
+      <PageTopSlot path="/calendario" />
       <section className="site-section mx-auto grid w-full max-w-site gap-8 px-4 lg:grid-cols-[1.15fr_.85fr]">
         <div>
           <div className="mb-5 flex items-center justify-between gap-3">
@@ -118,6 +125,7 @@ export function Calendario() {
           ))}
         </article>
       ) : null}
+      <PageBottomSlot path="/calendario" />
     </>
   );
 }

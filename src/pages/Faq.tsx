@@ -1,19 +1,27 @@
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { Related } from "../components/Related";
 import { useSite } from "../contexts/SiteContext";
 
 export function Faq() {
   const { data } = useSite();
+  const meta = useDynamicRouteMeta("/perguntas-frequentes", {
+    kicker: "Perguntas frequentes",
+    title: "Perguntas frequentes",
+    intro: "Respostas diretas, em português, para as dúvidas mais comuns.",
+  });
 
   return (
     <>
       <PageHero
-        kicker="Perguntas frequentes"
-        title="O que as pessoas perguntam sobre a Igreja Ortodoxa"
-        intro="Respostas diretas, em português, para quem pesquisa a fé ortodoxa no Brasil — da primeira visita ao jejum, dos ícones ao Batismo."
-        crumbs={[{ href: "/perguntas-frequentes", label: "Perguntas frequentes" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/perguntas-frequentes", label: meta.title }]}
       />
+      <PageTopSlot path="/perguntas-frequentes" />
+      <PageExtraContent path="/perguntas-frequentes" />
       <section className="site-section mx-auto w-full max-w-site px-4">
         <div className="space-y-4">
           {data.faq.map((item) => (
@@ -29,6 +37,7 @@ export function Faq() {
           ))}
         </div>
       </section>
+      <PageBottomSlot path="/perguntas-frequentes" />
       <Related paths={["/ortodoxia/o-que-e-a-ortodoxia", "/ortodoxia/catolica-e-ortodoxa", "/primeira-visita", "/glossario"]} />
     </>
   );

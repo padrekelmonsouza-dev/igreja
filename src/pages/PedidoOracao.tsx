@@ -1,9 +1,15 @@
 import { FormEvent, useState } from "react";
 import { PageHero } from "../components/Article";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { apiFetch } from "../lib/api";
 
 export function PedidoOracao() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const meta = useDynamicRouteMeta("/pedido-de-oracao", {
+    kicker: "Confie sua intenção",
+    title: "Pedido de Oração",
+    intro: "Envie sua intenção para oração. Todos os pedidos passam por moderação.",
+  });
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,11 +37,13 @@ export function PedidoOracao() {
   return (
     <>
       <PageHero
-        kicker="Confie sua intenção"
-        title="Pedido de Oração"
-        intro="Envie sua intenção para oração. Todos os pedidos passam por moderação."
-        crumbs={[{ href: "/pedido-de-oracao", label: "Pedido de Oração" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/pedido-de-oracao", label: meta.title }]}
       />
+      <PageTopSlot path="/pedido-de-oracao" />
+      <PageExtraContent path="/pedido-de-oracao" />
       <section className="site-section mx-auto max-w-2xl px-4">
         {status === "sent" ? (
           <div className="mb-8 rounded-3xl border border-burgundy/20 bg-parchment p-5" role="status">
@@ -70,6 +78,7 @@ export function PedidoOracao() {
           </button>
         </form>
       </section>
+      <PageBottomSlot path="/pedido-de-oracao" />
     </>
   );
 }

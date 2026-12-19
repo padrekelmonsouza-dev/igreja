@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { PageHero } from "../components/Article";
 import { KnowOrthodoxy } from "../components/KnowOrthodoxy";
 import { NavIcon, type NavIconName } from "../components/NavIcon";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { useSite } from "../contexts/SiteContext";
 import type { LiturgicalCardItem, LiturgicalTopicItem } from "../types/cms";
 
@@ -9,12 +10,12 @@ type ModalItem =
   | { kind: "rite"; data: LiturgicalCardItem }
   | { kind: "topic"; data: LiturgicalTopicItem };
 
-function LiturgyModal({ item, onClose }: { item: ModalItem; onClose: () => void }) {
+function LiturgyModal({ item, sectionLabel, onClose }: { item: ModalItem; sectionLabel: string; onClose: () => void }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const isRite = item.kind === "rite";
   const title = item.data.title;
-  const kicker = isRite ? item.data.kicker : "Divina Liturgia";
+  const kicker = isRite ? item.data.kicker : sectionLabel;
   const paragraphs = item.data.body;
 
   useEffect(() => {
@@ -130,49 +131,52 @@ function TopicCard({ topic, onOpen }: { topic: LiturgicalTopicItem; onOpen: () =
 export function Liturgia() {
   const { liturgical } = useSite();
   const [open, setOpen] = useState<ModalItem | null>(null);
+  const meta = useDynamicRouteMeta("/liturgia", liturgical.liturgyHero);
 
   return (
     <>
       <PageHero
-        kicker={liturgical.liturgyHero.kicker}
-        title={liturgical.liturgyHero.title}
-        intro={liturgical.liturgyHero.intro}
-        crumbs={[{ href: "/liturgia", label: "Liturgia" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/liturgia", label: meta.title }]}
       />
 
-      <section id="ritos" className="site-section mx-auto w-full max-w-[1280px] px-4">
-        <div>
-          <p className="kicker">Ritos da Igreja</p>
-          <h2 className="mt-3 font-serif text-4xl">As liturgias da Ortodoxia.</h2>
-          <p className="mt-3 max-w-3xl text-stone">
-            Três formulações principais do Oriente: São João Crisóstomo, São Basílio e São Tiago. Como complemento
-            histórico, a liturgia latina do primeiro milênio.
-          </p>
-        </div>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {liturgical.liturgyRites.map((rite) => (
-            <RiteCard key={rite.slug} rite={rite} onOpen={() => setOpen({ kind: "rite", data: rite })} />
-          ))}
-        </div>
-      </section>
+      <PageTopSlot path="/liturgia" />
+      <PageExtraContent path="/liturgia" />
 
-      <section id="divina-liturgia" className="site-section mx-auto w-full max-w-[1280px] px-4">
-        <div>
-          <p className="kicker">Divina Liturgia</p>
-          <h2 className="mt-3 font-serif text-4xl">Compreenda a celebração.</h2>
-          <p className="mt-3 max-w-3xl text-stone">
-            O que é a Divina Liturgia, como se desenrola, como se preparar e o que esperar na primeira visita.
-          </p>
-        </div>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {liturgical.liturgyTopics.map((topic) => (
-            <TopicCard key={topic.slug} topic={topic} onOpen={() => setOpen({ kind: "topic", data: topic })} />
-          ))}
-        </div>
-      </section>
+      {liturgical.liturgyRites.length > 0 ? (
+        <section id="ritos" className="site-section mx-auto w-full max-w-[1280px] px-4">
+          <div>
+            <p className="kicker">{liturgical.liturgyHero.kicker}</p>
+            <h2 className="mt-3 font-serif text-4xl">{liturgical.liturgyHero.title}</h2>
+            <p className="mt-3 max-w-3xl text-stone">{liturgical.liturgyHero.intro}</p>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {liturgical.liturgyRites.map((rite) => (
+              <RiteCard key={rite.slug} rite={rite} onOpen={() => setOpen({ kind: "rite", data: rite })} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
-      <KnowOrthodoxy />
-      {open ? <LiturgyModal item={open} onClose={() => setOpen(null)} /> : null}
+      {liturgical.liturgyTopics.length > 0 ? (
+        <section id="divina-liturgia" className="site-section mx-auto w-full max-w-[1280px] px-4">
+          <div>
+            <p className="kicker">{meta.title}</p>
+            <h2 className="mt-3 font-serif text-4xl">Temas em destaque</h2>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {liturgical.liturgyTopics.map((topic) => (
+              <TopicCard key={topic.slug} topic={topic} onOpen={() => setOpen({ kind: "topic", data: topic })} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <PageBottomSlot path="/liturgia" />
+      {liturgical.liturgyRites.length > 0 || liturgical.liturgyTopics.length > 0 ? <KnowOrthodoxy /> : null}
+      {open ? <LiturgyModal item={open} sectionLabel={meta.title} onClose={() => setOpen(null)} /> : null}
     </>
   );
 }

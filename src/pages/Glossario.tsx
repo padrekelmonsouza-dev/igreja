@@ -1,10 +1,16 @@
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { Related } from "../components/Related";
 import { useSite } from "../contexts/SiteContext";
 
 export function Glossario() {
   const { data } = useSite();
+  const meta = useDynamicRouteMeta("/glossario", {
+    kicker: "Vocabulário da fé",
+    title: "Glossário",
+    intro: "Termos da liturgia, da teologia e da vida comunitária explicados em português.",
+  });
 
   const grouped = data.glossary.reduce<Record<string, typeof data.glossary>>((acc, item) => {
     const letter = (item.term.normalize("NFD").replace(/\p{Diacritic}/gu, "")[0] || "#").toUpperCase();
@@ -15,11 +21,13 @@ export function Glossario() {
   return (
     <>
       <PageHero
-        kicker="Vocabulário da fé"
-        title="Glossário da Igreja Ortodoxa"
-        intro="Termos da liturgia, da teologia e da vida paroquial explicados em português para estudo, catequese e pesquisa."
-        crumbs={[{ href: "/glossario", label: "Glossário" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/glossario", label: meta.title }]}
       />
+      <PageTopSlot path="/glossario" />
+      <PageExtraContent path="/glossario" />
       <section className="site-section mx-auto w-full max-w-site px-4">
         {Object.entries(grouped).map(([letter, terms]) => (
           <section key={letter} className="mb-10">
@@ -40,6 +48,7 @@ export function Glossario() {
           </section>
         ))}
       </section>
+      <PageBottomSlot path="/glossario" />
       <Related paths={["/enciclopedia", "/liturgia", "/ortodoxia/o-que-e-a-ortodoxia"]} />
     </>
   );

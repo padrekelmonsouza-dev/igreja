@@ -3,6 +3,7 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { DEFAULT_KNOW_ORTHODOXY } from "@/components/KnowOrthodoxy";
 import { FeaturedBlockEditor, createEmptyFeaturedBlock } from "@/components/admin/FeaturedBlockEditor";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { normalizePagePath, resolveFeaturedBlocks, useSite } from "@/contexts/SiteContext";
@@ -46,6 +47,7 @@ export function AdminSiteHomePage() {
     if (data?.home && !home) {
       const cloned = structuredClone(data.home);
       cloned.featuredBlocks = resolveFeaturedBlocks(cloned);
+      cloned.knowOrthodoxy = { ...DEFAULT_KNOW_ORTHODOXY, ...(cloned.knowOrthodoxy || {}) };
       setHome(cloned);
     }
     if (data?.hubs && !hubs) setHubs(structuredClone(data.hubs));
@@ -303,6 +305,127 @@ export function AdminSiteHomePage() {
             onChange={(url) => setGeneral({ ...general, pastoralBgImage: url })}
           />
 
+          <div className="space-y-2 border-t border-slate-100 pt-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-800">Cartões da Pastoral Vocacional</h3>
+              <button
+                type="button"
+                onClick={() =>
+                  setGeneral({
+                    ...general,
+                    pastoralItems: [...general.pastoralItems, { title: "Novo Chamado", text: "Descrição breve." }],
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-burgundy/25 px-2.5 py-1 text-xs font-bold text-burgundy"
+              >
+                <Plus className="h-3.5 w-3.5" /> Item
+              </button>
+            </div>
+            <div className="grid gap-2 md:grid-cols-3">
+              {general.pastoralItems.map((it, idx) => (
+                <div key={idx} className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex items-center gap-1">
+                    <input
+                      value={it.title}
+                      onChange={(e) => {
+                        const next = [...general.pastoralItems];
+                        next[idx] = { ...it, title: e.target.value };
+                        setGeneral({ ...general, pastoralItems: next });
+                      }}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGeneral({
+                          ...general,
+                          pastoralItems: general.pastoralItems.filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={it.text}
+                    onChange={(e) => {
+                      const next = [...general.pastoralItems];
+                      next[idx] = { ...it, text: e.target.value };
+                      setGeneral({ ...general, pastoralItems: next });
+                    }}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3 border-t border-slate-100 pt-4">
+            <h2 className="font-serif text-xl font-bold text-slate-900">Cartões Globais: Apoie &amp; Contato (Rodapé das Páginas)</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-burgundy">Cartão 1 — Apoio</p>
+                <input
+                  value={general.supportCardKicker}
+                  onChange={(e) => setGeneral({ ...general, supportCardKicker: e.target.value })}
+                  placeholder="Selo / Kicker"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                />
+                <input
+                  value={general.supportCardTitle}
+                  onChange={(e) => setGeneral({ ...general, supportCardTitle: e.target.value })}
+                  placeholder="Título"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold"
+                />
+                <textarea
+                  rows={2}
+                  value={general.supportCardDescription}
+                  onChange={(e) => setGeneral({ ...general, supportCardDescription: e.target.value })}
+                  placeholder="Descrição"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    value={general.supportCardButtonLabel}
+                    onChange={(e) => setGeneral({ ...general, supportCardButtonLabel: e.target.value })}
+                    placeholder="Texto do botão"
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  />
+                  <input
+                    value={general.supportCardButtonHref}
+                    onChange={(e) => setGeneral({ ...general, supportCardButtonHref: e.target.value })}
+                    placeholder="/doacoes"
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-burgundy">Cartão 2 — Contato</p>
+                <input
+                  value={general.contactCardKicker}
+                  onChange={(e) => setGeneral({ ...general, contactCardKicker: e.target.value })}
+                  placeholder="Selo / Kicker"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                />
+                <input
+                  value={general.contactCardTitle}
+                  onChange={(e) => setGeneral({ ...general, contactCardTitle: e.target.value })}
+                  placeholder="Título"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold"
+                />
+                <textarea
+                  rows={2}
+                  value={general.contactCardDescription}
+                  onChange={(e) => setGeneral({ ...general, contactCardDescription: e.target.value })}
+                  placeholder="Descrição"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
           <button
             type="submit"
             disabled={saving}
@@ -367,8 +490,28 @@ export function AdminSiteHomePage() {
 
           {/* Primeira Visita */}
           <div className="space-y-3 border-t border-slate-100 pt-5">
-            <h2 className="font-serif text-xl font-bold text-slate-900">Bloco "Primeira Vez Aqui"</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-xl font-bold text-slate-900">Bloco "Primeira Vez Aqui"</h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setHome({
+                    ...home,
+                    firstVisitCards: [...home.firstVisitCards, { title: "Novo Card", text: "Descrição breve." }],
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-burgundy/25 px-2.5 py-1 text-xs font-bold text-burgundy"
+              >
+                <Plus className="h-3.5 w-3.5" /> Card
+              </button>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                value={home.firstVisitKicker}
+                onChange={(e) => setHome({ ...home, firstVisitKicker: e.target.value })}
+                placeholder="Selo / Kicker"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
               <input
                 value={home.firstVisitTitle}
                 onChange={(e) => setHome({ ...home, firstVisitTitle: e.target.value })}
@@ -381,6 +524,12 @@ export function AdminSiteHomePage() {
                 placeholder="Texto do botão"
                 className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
+              <input
+                value={home.firstVisitCtaHref}
+                onChange={(e) => setHome({ ...home, firstVisitCtaHref: e.target.value })}
+                placeholder="/primeira-visita"
+                className="rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm"
+              />
             </div>
             <textarea
               rows={2}
@@ -388,11 +537,257 @@ export function AdminSiteHomePage() {
               onChange={(e) => setHome({ ...home, firstVisitDescription: e.target.value })}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
+            <div className="grid gap-2 md:grid-cols-3">
+              {home.firstVisitCards.map((card, idx) => (
+                <div key={idx} className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex items-center gap-1">
+                    <input
+                      value={card.title}
+                      onChange={(e) => {
+                        const next = [...home.firstVisitCards];
+                        next[idx] = { ...card, title: e.target.value };
+                        setHome({ ...home, firstVisitCards: next });
+                      }}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHome({ ...home, firstVisitCards: home.firstVisitCards.filter((_, i) => i !== idx) })
+                      }
+                      className="text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={card.text}
+                    onChange={(e) => {
+                      const next = [...home.firstVisitCards];
+                      next[idx] = { ...card, text: e.target.value };
+                      setHome({ ...home, firstVisitCards: next });
+                    }}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Último Evento & Vídeos */}
+          {/* Seção Eparquia / Lideranças da Home */}
           <div className="space-y-3 border-t border-slate-100 pt-5">
-            <h2 className="font-serif text-xl font-bold text-slate-900">Último Evento em Destaque</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-xl font-bold text-slate-900">Seção de Vídeo &amp; Cards da Home</h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setHome({
+                    ...home,
+                    eparquiaCards: [
+                      ...home.eparquiaCards,
+                      { slug: "padre-kelmon-luis", title: "Novo Card", image: "/media/logo-theotokos-card.webp", imageClass: "object-cover object-top" },
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-burgundy/25 px-2.5 py-1 text-xs font-bold text-burgundy"
+              >
+                <Plus className="h-3.5 w-3.5" /> Card
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                value={home.eparquiaKicker}
+                onChange={(e) => setHome({ ...home, eparquiaKicker: e.target.value })}
+                placeholder="Selo / Kicker"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+              <input
+                value={home.eparquiaTitle}
+                onChange={(e) => setHome({ ...home, eparquiaTitle: e.target.value })}
+                placeholder="Título da seção"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <ImageUploadField
+              label="Vídeo principal desta seção (MP4)"
+              value={home.eparquiaVideo}
+              onChange={(url) => setHome({ ...home, eparquiaVideo: url })}
+              acceptVideo
+            />
+            <div className="grid gap-3 md:grid-cols-2">
+              {home.eparquiaCards.map((card, idx) => (
+                <div key={idx} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={card.title}
+                      onChange={(e) => {
+                        const next = [...home.eparquiaCards];
+                        next[idx] = { ...card, title: e.target.value };
+                        setHome({ ...home, eparquiaCards: next });
+                      }}
+                      placeholder="Nome / Título"
+                      className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold"
+                    />
+                    <input
+                      value={card.slug}
+                      onChange={(e) => {
+                        const next = [...home.eparquiaCards];
+                        next[idx] = { ...card, slug: e.target.value };
+                        setHome({ ...home, eparquiaCards: next });
+                      }}
+                      placeholder="slug-do-perfil"
+                      className="w-36 rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHome({ ...home, eparquiaCards: home.eparquiaCards.filter((_, i) => i !== idx) })
+                      }
+                      className="text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <ImageUploadField
+                    label="Foto do card"
+                    value={card.image}
+                    onChange={(url) => {
+                      const next = [...home.eparquiaCards];
+                      next[idx] = { ...card, image: url };
+                      setHome({ ...home, eparquiaCards: next });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Seção Hierarquia / Destaques Editoriais da Home */}
+          <div className="space-y-3 border-t border-slate-100 pt-5">
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-xl font-bold text-slate-900">Cards de Hierarquia / Lideranças na Home</h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setHome({
+                    ...home,
+                    hierarchyCards: [
+                      ...home.hierarchyCards,
+                      {
+                        slug: "padre-kelmon-luis",
+                        title: "Novo Destaque",
+                        kicker: "Liderança",
+                        image: "/media/logo-theotokos-card.webp",
+                        imageClass: "object-cover object-top",
+                        meta: "",
+                        body: "Texto breve.",
+                      },
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-burgundy/25 px-2.5 py-1 text-xs font-bold text-burgundy"
+              >
+                <Plus className="h-3.5 w-3.5" /> Card
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                value={home.hierarchyKicker}
+                onChange={(e) => setHome({ ...home, hierarchyKicker: e.target.value })}
+                placeholder="Selo / Kicker"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+              <input
+                value={home.hierarchyTitle}
+                onChange={(e) => setHome({ ...home, hierarchyTitle: e.target.value })}
+                placeholder="Título da seção"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="space-y-3">
+              {home.hierarchyCards.map((card, idx) => (
+                <div key={idx} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="grid gap-2 sm:grid-cols-4">
+                    <input
+                      value={card.title}
+                      onChange={(e) => {
+                        const next = [...home.hierarchyCards];
+                        next[idx] = { ...card, title: e.target.value };
+                        setHome({ ...home, hierarchyCards: next });
+                      }}
+                      placeholder="Título"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold"
+                    />
+                    <input
+                      value={card.kicker}
+                      onChange={(e) => {
+                        const next = [...home.hierarchyCards];
+                        next[idx] = { ...card, kicker: e.target.value };
+                        setHome({ ...home, hierarchyCards: next });
+                      }}
+                      placeholder="Selo"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                    />
+                    <input
+                      value={card.slug}
+                      onChange={(e) => {
+                        const next = [...home.hierarchyCards];
+                        next[idx] = { ...card, slug: e.target.value };
+                        setHome({ ...home, hierarchyCards: next });
+                      }}
+                      placeholder="slug-do-perfil"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs"
+                    />
+                    <div className="flex items-center gap-1">
+                      <input
+                        value={card.meta}
+                        onChange={(e) => {
+                          const next = [...home.hierarchyCards];
+                          next[idx] = { ...card, meta: e.target.value };
+                          setHome({ ...home, hierarchyCards: next });
+                        }}
+                        placeholder="Subtítulo / meta"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setHome({ ...home, hierarchyCards: home.hierarchyCards.filter((_, i) => i !== idx) })
+                        }
+                        className="text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={card.body}
+                    onChange={(e) => {
+                      const next = [...home.hierarchyCards];
+                      next[idx] = { ...card, body: e.target.value };
+                      setHome({ ...home, hierarchyCards: next });
+                    }}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                  />
+                  <ImageUploadField
+                    label="Foto do card"
+                    value={card.image}
+                    onChange={(url) => {
+                      const next = [...home.hierarchyCards];
+                      next[idx] = { ...card, image: url };
+                      setHome({ ...home, hierarchyCards: next });
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Último Evento & Galeria de Vídeos */}
+          <div className="space-y-3 border-t border-slate-100 pt-5">
+            <h2 className="font-serif text-xl font-bold text-slate-900">Último Evento &amp; Galeria de Vídeos</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 value={home.latestEventArticle.title}
@@ -435,18 +830,112 @@ export function AdminSiteHomePage() {
               }
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
-            <ImageUploadField
-              label="Vídeo principal da Eparquia (MP4)"
-              value={home.eparquiaVideo}
-              onChange={(url) => setHome({ ...home, eparquiaVideo: url })}
-              acceptVideo
-            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <ImageUploadField
+                label="Vídeo em destaque de Últimos Eventos (MP4)"
+                value={home.latestFeaturedVideo.src}
+                onChange={(url) =>
+                  setHome({ ...home, latestFeaturedVideo: { ...home.latestFeaturedVideo, src: url } })
+                }
+                acceptVideo
+              />
+              <ImageUploadField
+                label="Vídeo vertical principal da Galeria (MP4)"
+                value={home.galleryFeaturedVideo}
+                onChange={(url) => setHome({ ...home, galleryFeaturedVideo: url })}
+                acceptVideo
+              />
+            </div>
           </div>
+
+          {/* Bloco Conheça a Ortodoxia */}
+          {home.knowOrthodoxy ? (
+            <div className="space-y-3 border-t border-slate-100 pt-5">
+              <h2 className="font-serif text-xl font-bold text-slate-900">Bloco "Conheça a Ortodoxia" (Home &amp; Páginas)</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  value={home.knowOrthodoxy.kicker}
+                  onChange={(e) =>
+                    setHome({ ...home, knowOrthodoxy: { ...home.knowOrthodoxy!, kicker: e.target.value } })
+                  }
+                  placeholder="Selo superior"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+                <input
+                  value={home.knowOrthodoxy.title}
+                  onChange={(e) =>
+                    setHome({ ...home, knowOrthodoxy: { ...home.knowOrthodoxy!, title: e.target.value } })
+                  }
+                  placeholder="Título"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+                <input
+                  value={home.knowOrthodoxy.celebrationsTitle}
+                  onChange={(e) =>
+                    setHome({ ...home, knowOrthodoxy: { ...home.knowOrthodoxy!, celebrationsTitle: e.target.value } })
+                  }
+                  placeholder="Título de Celebrações"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+                <input
+                  value={home.knowOrthodoxy.nextBoxTitle}
+                  onChange={(e) =>
+                    setHome({ ...home, knowOrthodoxy: { ...home.knowOrthodoxy!, nextBoxTitle: e.target.value } })
+                  }
+                  placeholder="Título do quadro de aviso"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <textarea
+                rows={2}
+                value={home.knowOrthodoxy.nextBoxDescription}
+                onChange={(e) =>
+                  setHome({ ...home, knowOrthodoxy: { ...home.knowOrthodoxy!, nextBoxDescription: e.target.value } })
+                }
+                placeholder="Texto do quadro de aviso"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+              <div className="grid gap-2 sm:grid-cols-2">
+                {home.knowOrthodoxy.topics.map((tp, idx) => (
+                  <div key={idx} className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                    <input
+                      value={tp.title}
+                      onChange={(e) => {
+                        const next = [...home.knowOrthodoxy!.topics];
+                        next[idx] = { ...tp, title: e.target.value };
+                        setHome({ ...home, knowOrthodoxy: { ...home.knowOrthodoxy!, topics: next } });
+                      }}
+                      placeholder="Título do tópico"
+                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold"
+                    />
+                    <input
+                      value={tp.href}
+                      onChange={(e) => {
+                        const next = [...home.knowOrthodoxy!.topics];
+                        next[idx] = { ...tp, href: e.target.value };
+                        setHome({ ...home, knowOrthodoxy: { ...home.knowOrthodoxy!, topics: next } });
+                      }}
+                      placeholder="/rota"
+                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 font-mono text-xs"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           {/* Quem Somos Intro */}
           <div className="space-y-3 border-t border-slate-100 pt-5">
             <h2 className="font-serif text-xl font-bold text-slate-900">Introdução da Página "Quem Somos"</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <input
+                value={home.quemSomosIntro.kicker}
+                onChange={(e) =>
+                  setHome({ ...home, quemSomosIntro: { ...home.quemSomosIntro, kicker: e.target.value } })
+                }
+                placeholder="Selo / Kicker"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
               <input
                 value={home.quemSomosIntro.titleLine1}
                 onChange={(e) =>
@@ -470,8 +959,39 @@ export function AdminSiteHomePage() {
               onChange={(e) =>
                 setHome({ ...home, quemSomosIntro: { ...home.quemSomosIntro, lead: e.target.value } })
               }
+              placeholder="Texto de introdução"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
+            <textarea
+              rows={3}
+              value={home.quemSomosIntro.paragraphs.join("\n\n")}
+              onChange={(e) =>
+                setHome({
+                  ...home,
+                  quemSomosIntro: { ...home.quemSomosIntro, paragraphs: e.target.value.split(/\n\s*\n/) },
+                })
+              }
+              placeholder="Parágrafos (separe com linha em branco)"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                value={home.quemSomosIntro.highlightPrefix}
+                onChange={(e) =>
+                  setHome({ ...home, quemSomosIntro: { ...home.quemSomosIntro, highlightPrefix: e.target.value } })
+                }
+                placeholder="Frase final (início)"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+              <input
+                value={home.quemSomosIntro.highlightStrong}
+                onChange={(e) =>
+                  setHome({ ...home, quemSomosIntro: { ...home.quemSomosIntro, highlightStrong: e.target.value } })
+                }
+                placeholder="Frase final (negrito)"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
             <ImageUploadField
               label="Imagem da seção Quem Somos"
               value={home.quemSomosIntro.image}
@@ -481,8 +1001,28 @@ export function AdminSiteHomePage() {
 
           {/* Doações / PIX */}
           <div className="space-y-3 border-t border-slate-100 pt-5">
-            <h2 className="font-serif text-xl font-bold text-slate-900">Página de Doações & Chave PIX</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-xl font-bold text-slate-900">Página de Doações &amp; Chave PIX (/doacoes)</h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setHome({
+                    ...home,
+                    donationsProjects: [...home.donationsProjects, { title: "Nova Frente de Apoio", text: "Descrição." }],
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-burgundy/25 px-2.5 py-1 text-xs font-bold text-burgundy"
+              >
+                <Plus className="h-3.5 w-3.5" /> Projeto
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <input
+                value={home.donationsKicker}
+                onChange={(e) => setHome({ ...home, donationsKicker: e.target.value })}
+                placeholder="Selo / Kicker"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
               <input
                 value={home.donationsTitle}
                 onChange={(e) => setHome({ ...home, donationsTitle: e.target.value })}
@@ -498,11 +1038,54 @@ export function AdminSiteHomePage() {
             </div>
             <textarea
               rows={2}
+              value={home.donationsIntro}
+              onChange={(e) => setHome({ ...home, donationsIntro: e.target.value })}
+              placeholder="Introdução da página de doações"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            />
+            <textarea
+              rows={2}
               value={home.donationsNotice}
               onChange={(e) => setHome({ ...home, donationsNotice: e.target.value })}
               placeholder="Aviso institucional de doações"
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
+            <div className="grid gap-2 md:grid-cols-2">
+              {home.donationsProjects.map((proj, idx) => (
+                <div key={idx} className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="flex items-center gap-1">
+                    <input
+                      value={proj.title}
+                      onChange={(e) => {
+                        const next = [...home.donationsProjects];
+                        next[idx] = { ...proj, title: e.target.value };
+                        setHome({ ...home, donationsProjects: next });
+                      }}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHome({ ...home, donationsProjects: home.donationsProjects.filter((_, i) => i !== idx) })
+                      }
+                      className="text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={proj.text}
+                    onChange={(e) => {
+                      const next = [...home.donationsProjects];
+                      next[idx] = { ...proj, text: e.target.value };
+                      setHome({ ...home, donationsProjects: next });
+                    }}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           <button
@@ -704,6 +1287,87 @@ export function AdminSiteHomePage() {
                         setHubs({ ...hubs, [hubKey]: { ...hubs[hubKey], items: next } });
                       }}
                       className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {(
+            [
+              {
+                label: "Política de Privacidade (/politica-de-privacidade)",
+                introKey: "privacyIntro" as const,
+                sectionsKey: "privacySections" as const,
+              },
+              {
+                label: "Termos de Uso (/termos-de-uso)",
+                introKey: "termsIntro" as const,
+                sectionsKey: "termsSections" as const,
+              },
+            ] as const
+          ).map((legal) => (
+            <div key={legal.introKey} className="space-y-3 border-b border-slate-100 pb-5">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-xl font-bold text-slate-900">{legal.label}</h2>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setHubs({
+                      ...hubs,
+                      [legal.sectionsKey]: [...hubs[legal.sectionsKey], { title: "Nova Cláusula", body: [""] }],
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-burgundy/25 px-2.5 py-1 text-xs font-bold text-burgundy"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Seção
+                </button>
+              </div>
+              <textarea
+                rows={2}
+                value={hubs[legal.introKey]}
+                onChange={(e) => setHubs({ ...hubs, [legal.introKey]: e.target.value })}
+                placeholder="Introdução"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+              <div className="space-y-2">
+                {hubs[legal.sectionsKey].map((sec, idx) => (
+                  <div key={idx} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <div className="flex items-center gap-2">
+                      <input
+                        value={sec.title}
+                        onChange={(e) => {
+                          const next = [...hubs[legal.sectionsKey]];
+                          next[idx] = { ...sec, title: e.target.value };
+                          setHubs({ ...hubs, [legal.sectionsKey]: next });
+                        }}
+                        placeholder="Título da seção"
+                        className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setHubs({
+                            ...hubs,
+                            [legal.sectionsKey]: hubs[legal.sectionsKey].filter((_, i) => i !== idx),
+                          })
+                        }
+                        className="text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={sec.body.join("\n\n")}
+                      onChange={(e) => {
+                        const next = [...hubs[legal.sectionsKey]];
+                        next[idx] = { ...sec, body: e.target.value.split(/\n\s*\n/) };
+                        setHubs({ ...hubs, [legal.sectionsKey]: next });
+                      }}
+                      placeholder="Parágrafos (separe com linha em branco)"
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                     />
                   </div>
                 ))}

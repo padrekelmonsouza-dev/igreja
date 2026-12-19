@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Article";
+import { PageBottomSlot, PageExtraContent, PageTopSlot, useDynamicRouteMeta } from "../components/PageBlocks";
 import { OfficialNotice } from "../components/ShareBar";
 import { useSite } from "../contexts/SiteContext";
 import { mapsEmbedUrl, mapsSearchUrl } from "../data/communities";
@@ -9,6 +10,11 @@ import { trackEvent } from "../lib/analytics";
 export function Comunidades() {
   const { data, general } = useSite();
   const [query, setQuery] = useState("");
+  const meta = useDynamicRouteMeta("/comunidades", {
+    kicker: "Comunidades",
+    title: "Encontre uma Igreja",
+    intro: `Comunidades da ${general.name} com os dados oficiais já publicados.`,
+  });
   const results = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return data.communities;
@@ -26,11 +32,13 @@ export function Comunidades() {
   return (
     <>
       <PageHero
-        kicker="Comunidades"
-        title="Encontre uma Igreja"
-        intro={`Comunidades da ${general.name} com os dados oficiais já publicados.`}
-        crumbs={[{ href: "/comunidades", label: "Comunidades" }]}
+        kicker={meta.kicker}
+        title={meta.title}
+        intro={meta.intro}
+        crumbs={[{ href: "/comunidades", label: meta.title }]}
       />
+      <PageTopSlot path="/comunidades" />
+      <PageExtraContent path="/comunidades" />
       <section className="site-section mx-auto w-full max-w-site px-4">
         <form onSubmit={onSubmit} className="mb-8">
           <label className="mb-2 block text-sm font-bold uppercase tracking-[0.16em] text-burgundy" htmlFor="parish-search">
@@ -104,6 +112,7 @@ export function Comunidades() {
           </div>
         </div>
       </section>
+      <PageBottomSlot path="/comunidades" />
     </>
   );
 }
